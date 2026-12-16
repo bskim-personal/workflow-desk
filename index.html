@@ -60,40 +60,58 @@ function fileRow(slug, item, key, name, label) {
   return row;
 }
 
-fetch("projects.json")
-  .then(function (response) { return response.json(); })
-  .then(function (data) {
-    repo = data.repo || "";
-    (data.projects || []).forEach(function (slug) {
-      var option = document.createElement("option");
-      option.value = slug;
-      option.textContent = slug;
-      project.appendChild(option);
-    });
-    var found = data.versions || {};
-    (data.projects || []).forEach(function (slug) {
-      (found[slug] || []).slice().sort(function (a, b) { return b.n - a.n; }).forEach(function (item) {
-        var block = document.createElement("section");
-        var title = document.createElement("h2");
-        title.textContent = slug + " test-" + item.n;
-        var web = document.createElement("a");
-        web.className = "btn";
-        web.href = slug + "/test-" + item.n + "/";
-        web.textContent = "웹으로 열기";
-        block.appendChild(title);
-        block.appendChild(web);
-        block.appendChild(fileRow(slug, item, "apk", "app.apk", "안드로이드"));
-        block.appendChild(fileRow(slug, item, "ipa", "app.ipa", "iPhone"));
-        versions.appendChild(block);
-      });
-    });
-    if (!project.options.length) {
-      note.textContent = "선택할 프로젝트가 없습니다.";
+function render(data) {
+  repo = data.repo || "";
+  var selected = project.value;
+  project.innerHTML = "";
+  versions.innerHTML = "";
+  var found = data.versions || {};
+  (data.projects || []).forEach(function (slug) {
+    var option = document.createElement("option");
+    option.value = slug;
+    option.textContent = slug;
+    project.appendChild(option);
+    var items = (found[slug] || []).slice().sort(function (a, b) { return b.n - a.n; });
+    if (!items.length) {
+      var empty = document.createElement("section");
+      var name = document.createElement("h2");
+      name.textContent = slug;
+      var waiting = document.createElement("p");
+      waiting.className = "missing";
+      waiting.textContent = "아직 테스트가 없습니다.";
+      empty.appendChild(name);
+      empty.appendChild(waiting);
+      versions.appendChild(empty);
+      return;
     }
-  })
-  .catch(function () {
-    note.textContent = "프로젝트 목록을 읽지 못했습니다.";
+    items.forEach(function (item) {
+      var block = document.createElement("section");
+      var title = document.createElement("h2");
+      title.textContent = slug + " test-" + item.n;
+      var web = document.createElement("a");
+      web.className = "btn";
+      web.href = slug + "/test-" + item.n + "/";
+      web.textContent = "웹으로 열기";
+      block.appendChild(title);
+      block.appendChild(web);
+      block.appendChild(fileRow(slug, item, "apk", "app.apk", "안드로이드"));
+      block.appendChild(fileRow(slug, item, "ipa", "app.ipa", "iPhone"));
+      versions.appendChild(block);
+    });
   });
+  if (selected) project.value = selected;
+  if (!project.options.length) note.textContent = "선택할 프로젝트가 없습니다.";
+}
+
+function loadProjects() {
+  fetch("projects.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (response) { return response.json(); })
+    .then(render)
+    .catch(function () { note.textContent = "프로젝트 목록을 읽지 못했습니다."; });
+}
+
+loadProjects();
+setInterval(loadProjects, 10000);
 
 document.querySelector("#desk").addEventListener("submit", function (event) {
   event.preventDefault();
