@@ -1,0 +1,15 @@
+{
+  "repo": "https://github.com/bskim-personal/workflow",
+  "projects": [
+    "calculator"
+  ],
+  "versions": {
+    "calculator": [
+      {
+        "n": 1,
+        "apk": false,
+        "ipa": false
+      }
+    ]
+  }
+}
