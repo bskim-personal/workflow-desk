@@ -1,6 +1,7 @@
 {
   "repo": "https://github.com/bskim-personal/workflow",
   "projects": [
+    "ai-travel-planner",
     "calculator"
   ],
   "versions": {
