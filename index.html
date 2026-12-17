@@ -55,19 +55,25 @@ function slugify(name) {
   return name.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
 }
 
+var pending = {};
+
+function copyMemo(item) {
+  return { id: item.id, project: item.project, text: item.text, done: !!item.done };
+}
+
 function remember(memos) {
-  (memos || []).forEach(function (item) { local[String(item.id)] = item; });
+  (memos || []).forEach(function (item) { local[String(item.id)] = copyMemo(item); });
 }
 
 function render(data) {
   if (note.textContent === "목록을 읽지 못했습니다.") note.textContent = "";
-  if (data) source = ((data.memos) || []).slice();
-  var memos = source.slice();
+  if (data) source = (data.memos || []).map(copyMemo);
+  var memos = source.map(copyMemo);
   var seen = {};
   memos.forEach(function (item) { seen[String(item.id)] = item; });
   Object.keys(local).forEach(function (id) {
-    if (!seen[id]) memos.push(local[id]);
-    else seen[id].done = local[id].done;
+    if (!seen[id]) memos.push(copyMemo(local[id]));
+    else seen[id].done = !!local[id].done;
   });
   draw(list, memos.filter(function (item) { return !item.done; }), "아직 의견이 없습니다.");
   draw(doneList, memos.filter(function (item) { return item.done; }), "완료된 의견이 없습니다.");
