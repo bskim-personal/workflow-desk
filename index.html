@@ -22,19 +22,14 @@
 </head>
 <body>
 <main>
-  <h1>기획 보내기</h1>
-  <p>프로젝트를 고르고 내용을 적은 뒤 보내기를 누르세요. 다음 화면에서 Submit을 한 번 더 누릅니다. 제목은 바꾸지 마세요.</p>
+  <h1>메모</h1>
+  <p>프로젝트 이름과 메모를 적은 뒤 저장을 누르세요. 다음 화면에서 Submit을 한 번 더 누릅니다.</p>
   <form id="desk">
-    <label for="project">프로젝트</label>
-    <select id="project" name="project" required></select>
-    <label>종류</label>
-    <div class="kinds">
-      <label><input type="radio" name="kind" value="idea" checked> 아이디어</label>
-      <label><input type="radio" name="kind" value="feedback"> 고칠 점</label>
-    </div>
-    <label for="body">내용</label>
+    <label for="name">프로젝트 이름</label>
+    <input id="name" name="name" required placeholder="예: ai-travel-planner" autocomplete="off">
+    <label for="body">메모</label>
     <textarea id="body" name="body" required placeholder="자유롭게 적어 주세요"></textarea>
-    <button type="submit">보내기</button>
+    <button type="submit">저장</button>
     <p id="note"></p>
   </form>
   <h1>테스트</h1>
@@ -42,9 +37,12 @@
 </main>
 <script>
 var repo = "";
-var project = document.querySelector("#project");
 var note = document.querySelector("#note");
 var versions = document.querySelector("#versions");
+
+function slugify(name) {
+  return name.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
+}
 
 function fileRow(slug, item, key, name, label) {
   var row = document.createElement("p");
@@ -62,15 +60,9 @@ function fileRow(slug, item, key, name, label) {
 
 function render(data) {
   repo = data.repo || "";
-  var selected = project.value;
-  project.innerHTML = "";
   versions.innerHTML = "";
   var found = data.versions || {};
   (data.projects || []).forEach(function (slug) {
-    var option = document.createElement("option");
-    option.value = slug;
-    option.textContent = slug;
-    project.appendChild(option);
     var items = (found[slug] || []).slice().sort(function (a, b) { return b.n - a.n; });
     if (!items.length) {
       var empty = document.createElement("section");
