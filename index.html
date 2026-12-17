@@ -136,26 +136,34 @@ function draw(target, items, emptyText) {
       }
       pending[item.id] = true;
       send({ id: item.id, done: want }).then(function (board) {
-        applyBoard(board);
-        note.textContent = board.ok ? "" : "표시하지 못했습니다.";
-      }).catch(function () {
-        note.textContent = "표시하지 못했습니다.";
-        loadList();
-      }).then(function () {
         pending[item.id] = false;
+        if (!board.ok) {
+          note.textContent = "표시하지 못했습니다.";
+          loadList();
+          return;
+        }
+        applyBoard(board);
+        note.textContent = "";
+      }).catch(function () {
+        pending[item.id] = false;
+        note.textContent = "표시하지 못했습니다.";
       });
     });
     remove.addEventListener("click", function () {
       if (pending[item.id]) return;
       pending[item.id] = true;
       send({ id: item.id, remove: true }).then(function (board) {
-        applyBoard(board);
-        note.textContent = board.ok ? "" : "지우지 못했습니다.";
-      }).catch(function () {
-        note.textContent = "지우지 못했습니다.";
-        loadList();
-      }).then(function () {
         pending[item.id] = false;
+        if (!board.ok) {
+          note.textContent = "지우지 못했습니다.";
+          loadList();
+          return;
+        }
+        applyBoard(board);
+        note.textContent = "";
+      }).catch(function () {
+        pending[item.id] = false;
+        note.textContent = "지우지 못했습니다.";
       });
     });
     target.appendChild(row);
@@ -169,7 +177,7 @@ function loadSave() {
       saveUrl = (data && data.url) || "";
       loadList();
     })
-    .catch(function () { saveUrl = ""; });
+    .catch(function () {});
 }
 
 function loadList() {
