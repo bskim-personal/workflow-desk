@@ -29,7 +29,7 @@
 <body>
 <main>
   <h1>의견</h1>
-  <p class="lead">프로젝트 이름과 의견을 적고 저장하세요. 저장하면 목록에 바로 올라갑니다. 확인이 끝나면 체크하면 취소선이 그어집니다.</p>
+  <p class="lead">프로젝트 이름과 의견을 적고 저장하세요. 저장하면 목록에 바로 올라갑니다. 확인이 끝나면 체크하세요. 취소선이 그어지고 완료 목록으로 내려갑니다.</p>
   <form id="desk">
     <label class="field" for="name">프로젝트 이름</label>
     <input id="name" name="name" type="text" required placeholder="예: ai-travel-planner" autocomplete="off">
@@ -40,12 +40,16 @@
   </form>
   <h2 id="status">의견 목록</h2>
   <ul id="memos"></ul>
+  <h2 id="done-status">완료</h2>
+  <ul id="done"></ul>
 </main>
 <script>
 var note = document.querySelector("#note");
 var list = document.querySelector("#memos");
+var doneList = document.querySelector("#done");
 var saveUrl = "";
 var local = {};
+var source = [];
 
 function slugify(name) {
   return name.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
