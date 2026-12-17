@@ -66,11 +66,20 @@ function stamp(at) {
   return date.getFullYear() + "-" + two(date.getMonth() + 1) + "-" + two(date.getDate()) + " " + two(date.getHours()) + ":" + two(date.getMinutes());
 }
 
+function busy() {
+  var ids = Object.keys(pending);
+  for (var i = 0; i < ids.length; i++) if (pending[ids[i]]) return true;
+  return false;
+}
+
 function applyBoard(board) {
-  if (!board || typeof board.rev !== "number" || board.rev < rev) return;
+  if (!board || board.ok === false || typeof board.rev !== "number" || board.rev < rev) return;
+  var next = (board.memos || []).map(copyMemo);
+  var unchanged = board.rev === rev && JSON.stringify(next) === JSON.stringify(source);
   rev = board.rev;
-  source = (board.memos || []).map(copyMemo);
+  source = next;
   if (note.textContent === "목록을 읽지 못했습니다.") note.textContent = "";
+  if (unchanged || busy()) return;
   render();
 }
 
