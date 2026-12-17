@@ -61,22 +61,28 @@ function remember(memos) {
 
 function render(data) {
   if (note.textContent === "목록을 읽지 못했습니다.") note.textContent = "";
-  var memos = ((data && data.memos) || []).slice();
+  if (data) source = ((data.memos) || []).slice();
+  var memos = source.slice();
   var seen = {};
   memos.forEach(function (item) { seen[String(item.id)] = item; });
   Object.keys(local).forEach(function (id) {
     if (!seen[id]) memos.push(local[id]);
     else seen[id].done = local[id].done;
   });
-  list.innerHTML = "";
-  if (!memos.length) {
+  draw(list, memos.filter(function (item) { return !item.done; }), "아직 의견이 없습니다.");
+  draw(doneList, memos.filter(function (item) { return item.done; }), "완료된 의견이 없습니다.");
+}
+
+function draw(target, items, emptyText) {
+  target.innerHTML = "";
+  if (!items.length) {
     var empty = document.createElement("li");
     empty.className = "empty";
-    empty.textContent = "아직 의견이 없습니다.";
-    list.appendChild(empty);
+    empty.textContent = emptyText;
+    target.appendChild(empty);
     return;
   }
-  memos.slice().reverse().forEach(function (item) {
+  items.slice().reverse().forEach(function (item) {
     var row = document.createElement("li");
     row.className = "item" + (item.done ? " done" : "");
     var box = document.createElement("input");
@@ -95,24 +101,30 @@ function render(data) {
     row.appendChild(box);
     row.appendChild(body);
     box.addEventListener("change", function () {
-      var done = box.checked;
-      row.classList.toggle("done", done);
+      var id = String(item.id);
+      var previous = !item.done;
+      item.done = box.checked;
+      local[id] = { id: item.id, project: item.project, text: item.text, done: item.done };
+      render();
       if (!saveUrl) {
-        box.checked = !done;
-        row.classList.toggle("done", !done);
+        item.done = previous;
+        local[id] = { id: item.id, project: item.project, text: item.text, done: previous };
+        render();
         note.textContent = "지금은 표시를 저장할 수 없습니다. 잠시 뒤 다시 눌러 주세요.";
         return;
       }
-      send({ id: String(item.id), done: done }).then(function (data) {
-        remember(data.memos);
+      send({ id: id, done: !previous }).then(function (payload) {
+        remember(payload.memos);
+        render({ memos: payload.memos });
         note.textContent = "";
       }).catch(function () {
-        box.checked = !done;
-        row.classList.toggle("done", !done);
+        item.done = previous;
+        local[id] = { id: item.id, project: item.project, text: item.text, done: previous };
+        render();
         note.textContent = "표시하지 못했습니다.";
       });
     });
-    list.appendChild(row);
+    target.appendChild(row);
   });
 }
 
