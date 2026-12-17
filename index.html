@@ -51,9 +51,19 @@ function slugify(name) {
   return name.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
 }
 
+function remember(memos) {
+  (memos || []).forEach(function (item) { local[String(item.id)] = item; });
+}
+
 function render(data) {
   if (note.textContent === "목록을 읽지 못했습니다.") note.textContent = "";
-  var memos = (data && data.memos) || [];
+  var memos = ((data && data.memos) || []).slice();
+  var seen = {};
+  memos.forEach(function (item) { seen[String(item.id)] = item; });
+  Object.keys(local).forEach(function (id) {
+    if (!seen[id]) memos.push(local[id]);
+    else seen[id].done = local[id].done;
+  });
   list.innerHTML = "";
   if (!memos.length) {
     var empty = document.createElement("li");
@@ -81,8 +91,22 @@ function render(data) {
     row.appendChild(box);
     row.appendChild(body);
     box.addEventListener("change", function () {
-      var title = (box.checked ? "done " : "open ") + item.id;
-      location.href = desk + "/issues/new?title=" + encodeURIComponent(title);
+      var done = box.checked;
+      row.classList.toggle("done", done);
+      if (!saveUrl) {
+        box.checked = !done;
+        row.classList.toggle("done", !done);
+        note.textContent = "지금은 표시를 저장할 수 없습니다. 잠시 뒤 다시 눌러 주세요.";
+        return;
+      }
+      send({ id: String(item.id), done: done }).then(function (data) {
+        remember(data.memos);
+        note.textContent = "";
+      }).catch(function () {
+        box.checked = !done;
+        row.classList.toggle("done", !done);
+        note.textContent = "표시하지 못했습니다.";
+      });
     });
     list.appendChild(row);
   });
