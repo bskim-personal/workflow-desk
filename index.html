@@ -54,6 +54,8 @@ var saveUrl = "";
 var source = [];
 var rev = 0;
 var pending = {};
+var pressed = false;
+var seen = false;
 
 function copyMemo(item) {
   return { id: String(item.id), project: item.project, text: item.text, done: !!item.done, at: item.at || 0 };
@@ -73,13 +75,18 @@ function busy() {
 }
 
 function applyBoard(board) {
-  if (!board || board.ok === false || typeof board.rev !== "number" || board.rev < rev) return;
+  if (!board || board.ok === false || typeof board.rev !== "number" || board.rev < rev) return false;
   var next = (board.memos || []).map(copyMemo);
-  var unchanged = board.rev === rev && JSON.stringify(next) === JSON.stringify(source);
+  var unchanged = seen && board.rev === rev && JSON.stringify(next) === JSON.stringify(source);
+  seen = true;
   rev = board.rev;
   source = next;
   if (note.textContent === "목록을 읽지 못했습니다.") note.textContent = "";
-  if (unchanged || busy()) return;
+  return !unchanged;
+}
+
+function show() {
+  if (pressed || busy()) return;
   render();
 }
 
@@ -128,6 +135,7 @@ function draw(target, items, emptyText) {
     body.appendChild(remove);
     row.appendChild(box);
     row.appendChild(body);
+    box.addEventListener("pointerdown", function () { pressed = true; });
     box.addEventListener("change", function () {
       var want = box.checked;
       if (pending[item.id]) {
