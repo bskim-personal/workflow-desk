@@ -152,6 +152,7 @@ function draw(target, items, emptyText) {
         }
         applyBoard(board);
         note.textContent = "";
+        show();
       }).catch(function () {
         pending[item.id] = false;
         note.textContent = "표시하지 못했습니다.";
@@ -169,6 +170,7 @@ function draw(target, items, emptyText) {
         }
         applyBoard(board);
         note.textContent = "";
+        show();
       }).catch(function () {
         pending[item.id] = false;
         note.textContent = "지우지 못했습니다.";
@@ -182,7 +184,7 @@ function loadSave() {
   fetch("save.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (response) { return response.ok ? response.json() : {}; })
     .then(function (data) {
-      saveUrl = (data && data.url) || "";
+      if (data && data.url) saveUrl = data.url;
       loadList();
     })
     .catch(function () {});
