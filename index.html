@@ -165,7 +165,7 @@ function draw(target, items, emptyText) {
         pending[item.id] = false;
         if (!board.ok) {
           note.textContent = "지우지 못했습니다.";
-          loadList();
+          render();
           return;
         }
         applyBoard(board);
