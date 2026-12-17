@@ -102,7 +102,7 @@ function draw(target, items, emptyText) {
     row.appendChild(body);
     box.addEventListener("change", function () {
       var id = String(item.id);
-      var previous = !item.done;
+      var previous = !!item.done;
       item.done = box.checked;
       local[id] = { id: item.id, project: item.project, text: item.text, done: item.done };
       render();
@@ -113,7 +113,7 @@ function draw(target, items, emptyText) {
         note.textContent = "지금은 표시를 저장할 수 없습니다. 잠시 뒤 다시 눌러 주세요.";
         return;
       }
-      send({ id: id, done: !previous }).then(function (payload) {
+      send({ id: id, done: item.done }).then(function (payload) {
         remember(payload.memos);
         render({ memos: payload.memos });
         note.textContent = "";
