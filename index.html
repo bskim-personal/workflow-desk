@@ -91,8 +91,6 @@ function render(data) {
       versions.appendChild(block);
     });
   });
-  if (selected) project.value = selected;
-  if (!project.options.length) note.textContent = "선택할 프로젝트가 없습니다.";
 }
 
 function loadProjects() {
@@ -107,13 +105,17 @@ setInterval(loadProjects, 10000);
 
 document.querySelector("#desk").addEventListener("submit", function (event) {
   event.preventDefault();
+  var slug = slugify(document.querySelector("#name").value);
   var text = document.querySelector("#body").value.trim();
-  if (!repo || !project.value || !text) {
-    note.textContent = "프로젝트와 내용을 적어 주세요.";
+  if (!slug) {
+    note.textContent = "프로젝트 이름은 영문, 숫자, 하이픈으로 적어 주세요.";
     return;
   }
-  var title = document.querySelector("input[name=kind]:checked").value + " " + project.value;
-  location.href = repo + "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(text);
+  if (!repo || !text) {
+    note.textContent = "메모를 적어 주세요.";
+    return;
+  }
+  location.href = repo + "/issues/new?title=" + encodeURIComponent("idea " + slug) + "&body=" + encodeURIComponent(text);
 });
 </script>
 </body>
