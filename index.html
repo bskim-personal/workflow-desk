@@ -29,7 +29,7 @@
 <body>
 <main>
   <h1>의견</h1>
-  <p class="lead">프로젝트 이름과 의견을 적고 저장하세요. 확인이 끝나면 체크하면 취소선이 그어집니다. 저장과 체크는 다음 화면에서 Submit을 한 번 더 눌러야 남습니다.</p>
+  <p class="lead">프로젝트 이름과 의견을 적고 저장하세요. 저장하면 목록에 바로 올라갑니다. 확인이 끝나면 체크하면 취소선이 그어집니다.</p>
   <form id="desk">
     <label class="field" for="name">프로젝트 이름</label>
     <input id="name" name="name" type="text" required placeholder="예: ai-travel-planner" autocomplete="off">
@@ -42,9 +42,10 @@
   <ul id="memos"></ul>
 </main>
 <script>
-var desk = "https://github.com/bskim-personal/workflow-desk";
 var note = document.querySelector("#note");
 var list = document.querySelector("#memos");
+var saveUrl = "";
+var local = {};
 
 function slugify(name) {
   return name.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
