@@ -119,13 +119,34 @@ function loadMemos() {
     .catch(function () { note.textContent = "목록을 읽지 못했습니다."; });
 }
 
+function loadSave() {
+  fetch("save.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (response) { return response.ok ? response.json() : {}; })
+    .then(function (data) { saveUrl = (data && data.url) || ""; })
+    .catch(function () { saveUrl = ""; });
+}
+
+function send(payload) {
+  return fetch(saveUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function (response) {
+    if (!response.ok) throw new Error("save");
+    return response.json();
+  });
+}
+
 loadMemos();
+loadSave();
 setInterval(loadMemos, 10000);
+setInterval(loadSave, 10000);
 
 document.querySelector("#desk").addEventListener("submit", function (event) {
   event.preventDefault();
   var slug = slugify(document.querySelector("#name").value);
   var text = document.querySelector("#body").value.trim();
+  var button = event.target.querySelector("button");
   if (!slug) {
     note.textContent = "프로젝트 이름은 영문, 숫자, 하이픈으로 적어 주세요.";
     return;
@@ -134,7 +155,21 @@ document.querySelector("#desk").addEventListener("submit", function (event) {
     note.textContent = "의견을 적어 주세요.";
     return;
   }
-  location.href = desk + "/issues/new?title=" + encodeURIComponent("memo " + slug) + "&body=" + encodeURIComponent(text);
+  if (!saveUrl) {
+    note.textContent = "지금은 저장할 수 없습니다. 잠시 뒤 다시 눌러 주세요.";
+    return;
+  }
+  button.disabled = true;
+  send({ project: slug, text: text }).then(function (data) {
+    remember(data.memos);
+    render({ memos: data.memos });
+    document.querySelector("#body").value = "";
+    note.textContent = "저장했습니다.";
+  }).catch(function () {
+    note.textContent = "저장하지 못했습니다.";
+  }).then(function () {
+    button.disabled = false;
+  });
 });
 </script>
 </body>
