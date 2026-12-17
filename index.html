@@ -108,26 +108,32 @@ function draw(target, items, emptyText) {
     row.appendChild(body);
     box.addEventListener("change", function () {
       var id = String(item.id);
-      var previous = !!item.done;
-      item.done = box.checked;
-      local[id] = { id: item.id, project: item.project, text: item.text, done: item.done };
-      render();
+      var want = box.checked;
+      if (pending[id]) {
+        box.checked = !!(local[id] && local[id].done);
+        return;
+      }
+      var previous = !!(local[id] ? local[id].done : !want);
+      pending[id] = true;
+      local[id] = { id: item.id, project: item.project, text: item.text, done: want };
       if (!saveUrl) {
-        item.done = previous;
-        local[id] = { id: item.id, project: item.project, text: item.text, done: previous };
-        render();
+        local[id].done = previous;
+        pending[id] = false;
+        box.checked = previous;
         note.textContent = "지금은 표시를 저장할 수 없습니다. 잠시 뒤 다시 눌러 주세요.";
         return;
       }
-      send({ id: id, done: item.done }).then(function (payload) {
+      setTimeout(function () { render(); }, 0);
+      send({ id: id, done: want }).then(function (payload) {
         remember(payload.memos);
         render({ memos: payload.memos });
         note.textContent = "";
       }).catch(function () {
-        item.done = previous;
         local[id] = { id: item.id, project: item.project, text: item.text, done: previous };
         render();
         note.textContent = "표시하지 못했습니다.";
+      }).then(function () {
+        pending[id] = false;
       });
     });
     target.appendChild(row);
