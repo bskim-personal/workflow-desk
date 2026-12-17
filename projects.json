@@ -11,6 +11,13 @@
         "apk": false,
         "ipa": false
       }
+    ],
+    "ai-travel-planner": [
+      {
+        "n": 1,
+        "apk": false,
+        "ipa": false
+      }
     ]
   }
 }

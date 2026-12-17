@@ -1,0 +1,2300 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>온길 — 여행 어시스턴트</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%230f6a4e' width='16' height='16' rx='3'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #e7e0d4;
+  --ink: #1c1915;
+  --muted: #6e665c;
+  --line: #e0d6c8;
+  --card: #fffdf8;
+  --green: #0f6a4e;
+  --green-2: #e5f3ed;
+  --coral: #d24b2e;
+  --navy: #243044;
+  --gold: #8d6b32;
+  --shadow: 0 10px 30px rgba(36, 28, 18, .06);
+  font-family: "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+::selection { background: #cfe6dc; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+#app { min-height: 100vh; }
+header.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  background: rgba(231, 224, 212, .92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(36, 28, 18, .08);
+}
+.brand { font-family: Palatino, "Palatino Linotype", Georgia, serif; font-size: 28px; letter-spacing: -.03em; line-height: 1; }
+.sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.grow { flex: 1; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.frame { width: min(1120px, 100%); margin: 0 auto; }
+main { padding: 16px 16px 108px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.between { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+h1.page { font-family: Palatino, Georgia, serif; font-size: 34px; letter-spacing: -.03em; font-weight: 600; }
+h2 { font-size: 18px; letter-spacing: -.02em; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; line-height: 1.45; }
+.tiny { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.btn {
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  border-radius: 999px; padding: 10px 14px; min-height: 44px;
+  font-weight: 650;
+}
+.btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+.btn.coral { background: var(--coral); color: #fff; border-color: var(--coral); }
+.btn.ghost { background: transparent; }
+.btn.small { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 999px; padding: 4px 8px; font-size: 12px; font-weight: 700;
+  background: var(--green-2); color: var(--green);
+}
+.pill.during { background: #fde8e2; color: var(--coral); }
+.pill.after { background: #eeeae4; color: #5c564e; }
+.pill.gold { background: #f4ead6; color: var(--gold); }
+.pill.navy { background: #e7ebf2; color: var(--navy); }
+.grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.field, label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+input, select, textarea {
+  width: 100%; background: #fff; border: 1px solid #ddd4c6; border-radius: 12px;
+  padding: 12px; min-height: 44px;
+}
+textarea { min-height: 80px; resize: vertical; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+label.check {
+  display: flex; flex-direction: row; align-items: center; gap: 8px;
+  color: var(--ink); font-weight: 650; background: #fff;
+  border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; min-height: 44px;
+}
+label.check input { width: auto; min-height: 0; }
+.chips { display: flex; gap: 8px; overflow: auto; padding-bottom: 4px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 12px; min-height: 40px; white-space: nowrap; }
+.chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.item { display: grid; grid-template-columns: 76px 1fr; gap: 10px; }
+.when { font-variant-numeric: tabular-nums; font-weight: 750; font-size: 14px; }
+.cat {
+  width: 10px; height: 10px; border-radius: 99px; display: inline-block; margin-right: 6px;
+}
+.warn {
+  background: #fff4e8; border: 1px solid #f0d7b8; color: #7a4b12;
+  border-radius: 12px; padding: 10px 12px; font-size: 13px;
+}
+.err { background: #fde8e2; border: 1px solid #f3c7bd; color: #8d2e1c; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.meter { height: 10px; background: #ece4d8; border-radius: 99px; overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--green); width: 0; }
+.meter.over span { background: var(--coral); }
+.bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 12;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: #fffdf8; border-top: 1px solid var(--line);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+.bottom button, .side button.navb {
+  border: 0; background: transparent; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 700; min-height: 52px; border-radius: 12px;
+}
+.bottom button.on, .side button.navb.on { color: var(--green); background: var(--green-2); }
+.side { display: none; }
+svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mapwrap { background: #f4f7f4; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+.mapwrap svg { width: 100%; height: auto; display: block; }
+.sheet-back {
+  position: fixed; inset: 0; z-index: 30; background: rgba(28, 23, 18, .38);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet {
+  background: var(--card); width: min(640px, 100%);
+  max-height: min(88vh, 820px); overflow: auto;
+  border-radius: 22px 22px 0 0; padding: 12px 16px 24px;
+}
+.handle { width: 42px; height: 4px; border-radius: 4px; background: #ddd4c6; margin: 4px auto 12px; }
+.toast {
+  position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
+  background: var(--navy); color: #fff; border-radius: 999px; padding: 12px 16px;
+  z-index: 40; width: min(92vw, 520px); text-align: center; font-size: 14px;
+}
+.hero {
+  padding: 28px 8px 8px;
+}
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kpi { background: #f7f3ea; border-radius: 14px; padding: 10px; }
+.kpi b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.timeline { border-left: 2px solid #e5dccb; margin-left: 8px; padding-left: 12px; display: flex; flex-direction: column; gap: 10px; }
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.photos img { width: 100%; height: 96px; object-fit: cover; border-radius: 12px; background: #eee; }
+.banner {
+  border-radius: 14px; padding: 10px 12px; background: #e7ebf2; color: var(--navy); font-size: 13px;
+}
+a.link { color: var(--green); font-weight: 750; }
+.listbtn {
+  width: 100%; text-align: left; background: #fff; border: 1px solid var(--line);
+  border-radius: 14px; padding: 10px 12px; min-height: 52px;
+}
+.barlist { display: flex; flex-direction: column; gap: 6px; }
+.barlist i { display: block; height: 8px; border-radius: 99px; background: var(--green); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td { padding: 6px 0; border-bottom: 1px solid #f0e9de; vertical-align: top; }
+@media (min-width: 900px) {
+  .frame { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 64px); }
+  main { padding: 22px 28px 48px; }
+  .bottom { display: none; }
+  .side {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 18px 12px 18px 18px; position: sticky; top: 70px; align-self: start;
+  }
+  .grid2 { grid-template-columns: 1.2fr .8fr; }
+  .sheet-back { align-items: center; }
+  .sheet { border-radius: 22px; margin: 24px; }
+  .toast { bottom: 24px; }
+}
+@media print {
+  header.top, .bottom, .side, .noprint, .toast, .sheet-back { display: none !important; }
+  body, main, .frame { background: #fff; padding: 0; display: block; }
+  .card { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const KEY = 'ongil.v1';
+const SKEY = 'ongil.unlock';
+const RATES = { KRW: 1, USD: 1400, EUR: 1520, JPY: 9.2, GBP: 1780, THB: 40, SGD: 1050, AUD: 920, CNY: 195, VND: 0.055, TWD: 43 };
+const RATE_NOTE_KO = '내장 참고 환율입니다. 실시간 시세가 아니며, 오프라인에서도 같은 값으로 계산합니다.';
+const RATE_NOTE_EN = 'Built-in reference rates, not a live market feed. The same numbers work offline.';
+
+const HUBS = {
+  ICN: { ko: '인천국제공항', en: 'Incheon International Airport', lat: 37.4602, lng: 126.4407, country: 'KR' },
+  GMP: { ko: '김포국제공항', en: 'Gimpo International Airport', lat: 37.5583, lng: 126.7906, country: 'KR' },
+  PUS: { ko: '김해국제공항', en: 'Gimhae International Airport', lat: 35.1795, lng: 128.9382, country: 'KR' },
+  CJU: { ko: '제주국제공항', en: 'Jeju International Airport', lat: 33.5113, lng: 126.493, country: 'KR' },
+  NRT: { ko: '나리타국제공항', en: 'Narita International Airport', lat: 35.772, lng: 140.3929, country: 'JP' },
+  HND: { ko: '하네다공항', en: 'Haneda Airport', lat: 35.5494, lng: 139.7798, country: 'JP' },
+  KIX: { ko: '간사이국제공항', en: 'Kansai International Airport', lat: 34.4347, lng: 135.2441, country: 'JP' },
+  LAX: { ko: '로스앤젤레스국제공항', en: 'Los Angeles International Airport', lat: 33.9416, lng: -118.4085, country: 'US' },
+  JFK: { ko: '존 F. 케네디국제공항', en: 'John F. Kennedy International Airport', lat: 40.6413, lng: -73.7781, country: 'US' },
+  CDG: { ko: '샤를드골공항', en: 'Charles de Gaulle Airport', lat: 49.0097, lng: 2.5479, country: 'FR' },
+  LHR: { ko: '히스로공항', en: 'Heathrow Airport', lat: 51.47, lng: -0.4543, country: 'GB' },
+  BKK: { ko: '수완나품공항', en: 'Suvarnabhumi Airport', lat: 13.69, lng: 100.7501, country: 'TH' },
+  SIN: { ko: '창이공항', en: 'Changi Airport', lat: 1.3644, lng: 103.9915, country: 'SG' },
+  FCO: { ko: '피우미치노공항', en: 'Fiumicino Airport', lat: 41.8003, lng: 12.2389, country: 'IT' },
+  BCN: { ko: '바르셀로나엘프라트공항', en: 'Barcelona–El Prat Airport', lat: 41.2974, lng: 2.0833, country: 'ES' }
+};
+const DEFAULT_AIRPORT = { KR: 'ICN', US: 'JFK', JP: 'NRT', FR: 'CDG', GB: 'LHR', TH: 'BKK', SG: 'SIN', IT: 'FCO', ES: 'BCN' };
+const COUNTRIES = [
+  ['KR', '한국', 'Korea'], ['US', '미국', 'United States'], ['JP', '일본', 'Japan'],
+  ['FR', '프랑스', 'France'], ['GB', '영국', 'United Kingdom'], ['TH', '태국', 'Thailand'],
+  ['SG', '싱가포르', 'Singapore'], ['IT', '이탈리아', 'Italy'], ['ES', '스페인', 'Spain']
+];
+const CURRENCIES = ['KRW', 'USD', 'EUR', 'JPY', 'GBP', 'THB', 'SGD', 'AUD', 'TWD', 'CNY', 'VND'];
+const SUN = 0, MON = 1, TUE = 2, FRI = 5, SAT = 6;
+
+function P(id, ko, en, lat, lng, cat, minutes, cost, book, tags, open, close, closed) {
+  return { id, ko, en, lat, lng, cat, minutes, cost, book, tags: tags ? tags.split(' ') : [], openMin: open, closeMin: close, closed: closed || [] };
+}
+function F(id, ko, en, lat, lng, minutes, cost, tags, open, close, meals) {
+  return { id, ko, en, lat, lng, cat: 'food', minutes, cost, book: 'none', tags: ('food ' + (tags || '')).trim().split(/\s+/), openMin: open, closeMin: close, closed: [], meals: meals.split(' ') };
+}
+function H(id, ko, en, lat, lng, tier, night) {
+  return { id, ko, en, lat, lng, tier, night, cat: 'hotel', minutes: 40, cost: 0, book: 'none', tags: ['stay'] };
+}
+
+const CITIES = [
+  {
+    id: 'seoul', ko: '서울', en: 'Seoul', country: 'KR', currency: 'KRW',
+    aliases: ['서울', 'seoul', '서울시'],
+    airports: ['ICN', 'GMP'],
+    airport: { id: 'seoul-ap', code: 'ICN', ko: '인천국제공항', en: 'Incheon International Airport', lat: 37.4602, lng: 126.4407 },
+    sos: { police: '112', medical: '119', ko: '경찰 112 · 소방·구급 119', en: 'Police 112 · Fire and ambulance 119' },
+    places: [
+      P('sel-gyeong', '경복궁', 'Gyeongbokgung', 37.5796, 126.977, 'sight', 90, 3000, 'ticket', 'sight signature', 9 * 60, 18 * 60, [TUE]),
+      P('sel-buk', '북촌한옥마을', 'Bukchon Hanok Village', 37.5826, 126.983, 'sight', 70, 0, 'none', 'sight relax', 9 * 60, 18 * 60),
+      P('sel-namsan', '남산서울타워', 'N Seoul Tower', 37.5512, 126.9882, 'sight', 90, 21000, 'ticket', 'sight signature', 10 * 60, 23 * 60),
+      P('sel-insa', '인사동', 'Insadong', 37.574, 126.9849, 'shop', 80, 0, 'none', 'shop sight', 10 * 60, 20 * 60),
+      P('sel-han', '여의도한강공원', 'Yeouido Hangang Park', 37.5284, 126.9326, 'sight', 70, 0, 'none', 'relax', 0, 24 * 60),
+      P('sel-hong', '홍대', 'Hongdae', 37.5563, 126.9236, 'shop', 80, 0, 'none', 'shop night', 12 * 60, 22 * 60),
+      P('sel-museum', '국립중앙박물관', 'National Museum of Korea', 37.5239, 126.9803, 'sight', 120, 0, 'none', 'sight family', 10 * 60, 18 * 60, [MON]),
+      P('sel-ik', '익선동', 'Ikseon-dong', 37.5745, 126.989, 'sight', 60, 0, 'none', 'relax food', 11 * 60, 21 * 60)
+    ],
+    foods: [
+      F('sel-toso', '토속촌 삼계탕', 'Tosokchon Samgyetang', 37.5793, 126.9717, 60, 18000, 'signature', 10 * 60, 21 * 60, 'lunch dinner'),
+      F('sel-gwang', '광장시장', 'Gwangjang Market', 37.57, 126.9996, 70, 15000, 'signature', 9 * 60, 22 * 60, 'lunch dinner'),
+      F('sel-onion', '어니언 안국', 'Cafe Onion Anguk', 37.5775, 126.9863, 45, 9000, '', 8 * 60, 20 * 60, 'breakfast lunch'),
+      F('sel-pork', '종로 고깃집', 'Jongno Korean barbecue', 37.5708, 126.983, 80, 25000, '', 16 * 60, 22 * 60, 'dinner')
+    ],
+    hotels: [
+      H('sel-h-low', '동대문 일대 숙소', 'Dongdaemun area stay', 37.571, 127.009, 'low', 110000),
+      H('sel-h-mid', '명동 일대 숙소', 'Myeongdong area stay', 37.5638, 126.986, 'mid', 180000),
+      H('sel-h-high', '북촌 한옥 숙소', 'Bukchon hanok stay', 37.5822, 126.9855, 'high', 320000)
+    ]
+  },
+  {
+    id: 'jeju', ko: '제주', en: 'Jeju', country: 'KR', currency: 'KRW',
+    aliases: ['제주', '제주도', 'jeju'],
+    airports: ['CJU'],
+    airport: { id: 'jeju-ap', code: 'CJU', ko: '제주국제공항', en: 'Jeju International Airport', lat: 33.5113, lng: 126.493 },
+    sos: { police: '112', medical: '119', ko: '경찰 112 · 소방·구급 119', en: 'Police 112 · Fire and ambulance 119' },
+    places: [
+      P('jju-seong', '성산일출봉', 'Seongsan Ilchulbong', 33.4581, 126.9426, 'sight', 90, 5000, 'ticket', 'sight signature', 7 * 60, 20 * 60),
+      P('jju-halla', '한라산 국립공원', 'Hallasan National Park', 33.3617, 126.5292, 'activity', 240, 0, 'none', 'relax signature busy', 8 * 60, 16 * 60),
+      P('jju-beach', '협재해수욕장', 'Hyeopjae Beach', 33.3944, 126.2396, 'sight', 80, 0, 'none', 'relax family', 0, 24 * 60),
+      P('jju-market', '동문재래시장', 'Dongmun Market', 33.5126, 126.528, 'shop', 70, 0, 'none', 'shop food', 9 * 60, 20 * 60),
+      P('jju-tea', '오설록 티뮤지엄', 'Osulloc Tea Museum', 33.3058, 126.2896, 'sight', 70, 0, 'none', 'relax', 9 * 60, 18 * 60)
+    ],
+    foods: [
+      F('jju-pork', '제주 흑돼지', 'Jeju black pork', 33.499, 126.531, 70, 20000, 'signature', 11 * 60, 21 * 60, 'lunch dinner'),
+      F('jju-sea', '제주 해산물', 'Jeju seafood', 33.517, 126.527, 70, 25000, '', 11 * 60, 20 * 60, 'lunch dinner'),
+      F('jju-cafe', '애월 카페', 'Aewol cafe', 33.462, 126.31, 50, 8000, 'relax', 9 * 60, 18 * 60, 'breakfast lunch')
+    ],
+    hotels: [
+      H('jju-low', '제주시 숙소', 'Jeju City stay', 33.4996, 126.5312, 'low', 90000),
+      H('jju-mid', '애월 숙소', 'Aewol stay', 33.463, 126.318, 'mid', 140000),
+      H('jju-high', '중문 리조트', 'Jungmun resort stay', 33.244, 126.412, 'high', 260000)
+    ]
+  },
+  {
+    id: 'tokyo', ko: '도쿄', en: 'Tokyo', country: 'JP', currency: 'JPY',
+    aliases: ['도쿄', '동경', 'tokyo', '도쿄도'],
+    airports: ['NRT', 'HND'],
+    airport: { id: 'tyo-ap', code: 'NRT', ko: '나리타국제공항', en: 'Narita International Airport', lat: 35.772, lng: 140.3929 },
+    sos: { police: '110', medical: '119', ko: '경찰 110 · 소방·구급 119', en: 'Police 110 · Fire and ambulance 119' },
+    places: [
+      P('tyo-senso', '센소지', 'Senso-ji', 35.7148, 139.7967, 'sight', 70, 0, 'none', 'sight signature', 6 * 60, 17 * 60),
+      P('tyo-meiji', '메이지신궁', 'Meiji Jingu', 35.6764, 139.6993, 'sight', 60, 0, 'none', 'relax sight', 5 * 60, 18 * 60),
+      P('tyo-shib', '시부야 스크램블', 'Shibuya Crossing', 35.6595, 139.7004, 'sight', 40, 0, 'none', 'sight night', 0, 24 * 60),
+      P('tyo-team', '팀랩 플래닛', 'teamLab Planets', 35.6492, 139.789, 'activity', 90, 4000, 'ticket', 'family signature', 9 * 60, 21 * 60),
+      P('tyo-sky', '도쿄 스카이트리', 'Tokyo Skytree', 35.7101, 139.8107, 'sight', 80, 2200, 'ticket', 'sight family', 10 * 60, 21 * 60),
+      P('tyo-aki', '아키하바라', 'Akihabara', 35.6984, 139.7731, 'shop', 80, 0, 'none', 'shop', 11 * 60, 20 * 60),
+      P('tyo-gin', '긴자', 'Ginza', 35.6717, 139.765, 'shop', 70, 0, 'none', 'shop', 11 * 60, 20 * 60),
+      P('tyo-yana', '야나카', 'Yanaka', 35.7275, 139.767, 'sight', 80, 0, 'none', 'relax', 9 * 60, 17 * 60)
+    ],
+    foods: [
+      F('tyo-tsuk', '쓰키지 바깥시장', 'Tsukiji Outer Market', 35.6654, 139.7707, 70, 2500, 'signature', 8 * 60, 14 * 60, 'breakfast lunch'),
+      F('tyo-ichi', '이치란 시부야', 'Ichiran Shibuya', 35.6598, 139.6985, 45, 1500, '', 11 * 60, 22 * 60, 'lunch dinner'),
+      F('tyo-sushi', '스시 잔마이', 'Conveyor sushi', 35.69, 139.702, 50, 2500, 'family', 11 * 60, 21 * 60, 'lunch dinner'),
+      F('tyo-izak', '신주쿠 이자카야', 'Shinjuku izakaya', 35.693, 139.703, 80, 4000, 'night', 17 * 60, 23 * 60, 'dinner')
+    ],
+    hotels: [
+      H('tyo-low', '아사쿠사 숙소', 'Asakusa stay', 35.714, 139.796, 'low', 14000),
+      H('tyo-mid', '신주쿠 숙소', 'Shinjuku stay', 35.6938, 139.7034, 'mid', 22000),
+      H('tyo-high', '긴자 숙소', 'Ginza stay', 35.671, 139.764, 'high', 45000)
+    ]
+  },
+  {
+    id: 'osaka', ko: '오사카', en: 'Osaka', country: 'JP', currency: 'JPY',
+    aliases: ['오사카', 'osaka'],
+    airports: ['KIX'],
+    airport: { id: 'osa-ap', code: 'KIX', ko: '간사이국제공항', en: 'Kansai International Airport', lat: 34.4347, lng: 135.244 },
+    sos: { police: '110', medical: '119', ko: '경찰 110 · 소방·구급 119', en: 'Police 110 · Fire and ambulance 119' },
+    places: [
+      P('osa-castle', '오사카성', 'Osaka Castle', 34.6873, 135.5262, 'sight', 90, 600, 'ticket', 'sight signature', 9 * 60, 17 * 60),
+      P('osa-doto', '도톤보리', 'Dotonbori', 34.6687, 135.5013, 'sight', 70, 0, 'none', 'sight night food', 11 * 60, 23 * 60),
+      P('osa-usj', '유니버설 스튜디오 재팬', 'Universal Studios Japan', 34.6654, 135.4323, 'activity', 420, 8600, 'ticket', 'family signature busy', 8 * 60, 21 * 60),
+      P('osa-shin', '신세카이', 'Shinsekai', 34.6525, 135.5063, 'sight', 60, 0, 'none', 'food sight', 11 * 60, 21 * 60),
+      P('osa-kuromon', '구로몬 시장', 'Kuromon Market', 34.6654, 135.5065, 'shop', 60, 0, 'none', 'food shop', 9 * 60, 17 * 60)
+    ],
+    foods: [
+      F('osa-tako', '도톤보리 타코야키', 'Dotonbori takoyaki', 34.6686, 135.503, 30, 800, 'signature', 11 * 60, 22 * 60, 'lunch dinner'),
+      F('osa-okono', '오코노미야키', 'Okonomiyaki', 34.667, 135.502, 60, 1800, '', 11 * 60, 21 * 60, 'lunch dinner'),
+      F('osa-kushi', '구로몬 쿠시카츠', 'Kuromon kushikatsu', 34.665, 135.507, 50, 2000, '', 11 * 60, 20 * 60, 'lunch dinner')
+    ],
+    hotels: [
+      H('osa-low', '신세카이 숙소', 'Shinsekai stay', 34.652, 135.506, 'low', 11000),
+      H('osa-mid', '난바 숙소', 'Namba stay', 34.666, 135.501, 'mid', 18000),
+      H('osa-high', '우메다 숙소', 'Umeda stay', 34.702, 135.496, 'high', 32000)
+    ]
+  },
+  {
+    id: 'paris', ko: '파리', en: 'Paris', country: 'FR', currency: 'EUR',
+    aliases: ['파리', 'paris'],
+    airports: ['CDG'],
+    airport: { id: 'par-ap', code: 'CDG', ko: '샤를드골공항', en: 'Charles de Gaulle Airport', lat: 49.0097, lng: 2.5479 },
+    sos: { police: '17', medical: '15', ko: '유럽 공통 112 · 경찰 17 · 구급 15', en: 'EU 112 · Police 17 · Ambulance 15' },
+    places: [
+      P('par-eiffel', '에펠탑', 'Eiffel Tower', 48.8584, 2.2945, 'sight', 120, 28, 'ticket', 'sight signature', 9 * 60, 23 * 60),
+      P('par-louvre', '루브르 박물관', 'Louvre Museum', 48.8606, 2.3376, 'sight', 150, 22, 'ticket', 'sight signature', 9 * 60, 18 * 60, [TUE]),
+      P('par-orsay', '오르세 미술관', 'Musée d’Orsay', 48.86, 2.3266, 'sight', 120, 16, 'ticket', 'sight', 9 * 60, 18 * 60, [MON]),
+      P('par-mont', '몽마르트', 'Montmartre', 48.8867, 2.3431, 'sight', 90, 0, 'none', 'sight relax', 9 * 60, 20 * 60),
+      P('par-marais', '마레 지구', 'Le Marais', 48.859, 2.3626, 'shop', 80, 0, 'none', 'shop', 11 * 60, 19 * 60),
+      P('par-seine', '센 강변', 'Seine riverbank', 48.856, 2.352, 'sight', 60, 0, 'none', 'relax', 0, 24 * 60)
+    ],
+    foods: [
+      F('par-flore', '카페 드 플로르', 'Café de Flore', 48.8542, 2.3326, 50, 22, '', 8 * 60, 16 * 60, 'breakfast lunch'),
+      F('par-fala', '라스 뒤 팔라펠', "L'As du Fallafel", 48.8574, 2.359, 40, 14, 'signature', 11 * 60, 20 * 60, 'lunch dinner'),
+      F('par-bouil', '불용 샤르티에', 'Bouillon Chartier', 48.8715, 2.343, 70, 28, 'signature', 11 * 60, 22 * 60, 'lunch dinner')
+    ],
+    hotels: [
+      H('par-low', '가르 뒤 노르 숙소', 'Gare du Nord stay', 48.8809, 2.3553, 'low', 140),
+      H('par-mid', '마레 숙소', 'Le Marais stay', 48.857, 2.359, 'mid', 230),
+      H('par-high', '생제르맹 숙소', 'Saint-Germain stay', 48.853, 2.333, 'high', 420)
+    ]
+  },
+  {
+    id: 'london', ko: '런던', en: 'London', country: 'GB', currency: 'GBP',
+    aliases: ['런던', 'london'],
+    airports: ['LHR'],
+    airport: { id: 'lon-ap', code: 'LHR', ko: '히스로공항', en: 'Heathrow Airport', lat: 51.47, lng: -0.4543 },
+    sos: { police: '999', medical: '999', ko: '긴급 999 · 유럽 공통 112', en: 'Emergency 999 · EU 112 also works' },
+    places: [
+      P('lon-bm', '대영박물관', 'British Museum', 51.5194, -0.127, 'sight', 120, 0, 'none', 'sight signature family', 10 * 60, 17 * 60),
+      P('lon-tower', '런던 타워', 'Tower of London', 51.5081, -0.0759, 'sight', 120, 34, 'ticket', 'sight signature', 9 * 60, 17 * 60),
+      P('lon-eye', '런던 아이', 'London Eye', 51.5033, -0.1196, 'activity', 60, 36, 'ticket', 'family', 11 * 60, 18 * 60),
+      P('lon-hyde', '하이드 파크', 'Hyde Park', 51.5073, -0.1657, 'sight', 70, 0, 'none', 'relax', 5 * 60, 22 * 60),
+      P('lon-cov', '코벤트 가든', 'Covent Garden', 51.5117, -0.1235, 'shop', 70, 0, 'none', 'shop', 10 * 60, 20 * 60),
+      P('lon-cam', '캠든 마켓', 'Camden Market', 51.5416, -0.1464, 'shop', 80, 0, 'none', 'shop', 10 * 60, 18 * 60)
+    ],
+    foods: [
+      F('lon-dish', '디슘 코벤트 가든', 'Dishoom Covent Garden', 51.5134, -0.1265, 70, 28, 'signature', 12 * 60, 22 * 60, 'lunch dinner'),
+      F('lon-fish', '피시 앤 칩스', 'Fish and chips', 51.5197, -0.0746, 40, 16, '', 11 * 60, 21 * 60, 'lunch dinner'),
+      F('lon-boro', '버러 마켓', 'Borough Market', 51.5055, -0.091, 50, 14, 'food', 10 * 60, 17 * 60, 'breakfast lunch')
+    ],
+    hotels: [
+      H('lon-low', '킹스크로스 숙소', "King's Cross stay", 51.5308, -0.1238, 'low', 130),
+      H('lon-mid', '블룸즈버리 숙소', 'Bloomsbury stay', 51.522, -0.125, 'mid', 190),
+      H('lon-high', '코벤트 가든 숙소', 'Covent Garden stay', 51.512, -0.123, 'high', 340)
+    ]
+  },
+  {
+    id: 'new-york', ko: '뉴욕', en: 'New York', country: 'US', currency: 'USD',
+    aliases: ['뉴욕', 'nyc', 'newyork', 'new york'],
+    airports: ['JFK'],
+    airport: { id: 'nyc-ap', code: 'JFK', ko: '존 F. 케네디국제공항', en: 'John F. Kennedy International Airport', lat: 40.6413, lng: -73.7781 },
+    sos: { police: '911', medical: '911', ko: '911이 경찰·소방·구급 공통입니다.', en: '911 covers police, fire, and medical.' },
+    places: [
+      P('nyc-park', '센트럴 파크', 'Central Park', 40.7829, -73.9654, 'sight', 90, 0, 'none', 'relax signature', 6 * 60, 21 * 60),
+      P('nyc-met', '메트로폴리탄 미술관', 'The Met', 40.7794, -73.9632, 'sight', 150, 30, 'ticket', 'sight signature', 10 * 60, 17 * 60),
+      P('nyc-moma', '모마', 'MoMA', 40.7614, -73.9776, 'sight', 120, 30, 'ticket', 'sight', 10 * 60, 17 * 60),
+      P('nyc-time', '타임스 스퀘어', 'Times Square', 40.758, -73.9855, 'sight', 40, 0, 'none', 'sight night', 0, 24 * 60),
+      P('nyc-lib', '자유의 여신상 선착장', 'Statue of Liberty ferry', 40.7033, -74.017, 'activity', 150, 25, 'ticket', 'family signature', 9 * 60, 16 * 60),
+      P('nyc-bridge', '브루클린 브리지', 'Brooklyn Bridge', 40.7061, -73.9969, 'sight', 50, 0, 'none', 'relax', 0, 24 * 60),
+      P('nyc-soho', '소호', 'SoHo', 40.7233, -74.003, 'shop', 70, 0, 'none', 'shop', 11 * 60, 19 * 60)
+    ],
+    foods: [
+      F('nyc-joe', '조스 피자', "Joe's Pizza", 40.7306, -74.0021, 30, 15, 'signature', 11 * 60, 22 * 60, 'lunch dinner'),
+      F('nyc-katz', '카츠 델리', "Katz's Delicatessen", 40.7222, -73.9874, 50, 30, 'signature', 11 * 60, 21 * 60, 'lunch dinner'),
+      F('nyc-bagel', '에사 베이글', 'Ess-a-Bagel', 40.756, -73.973, 30, 14, '', 7 * 60, 15 * 60, 'breakfast lunch'),
+      F('nyc-shake', '쉐이크쉑 메디슨', 'Shake Shack Madison Square', 40.7414, -73.9881, 40, 18, 'family', 11 * 60, 22 * 60, 'lunch dinner')
+    ],
+    hotels: [
+      H('nyc-low', '로어이스트 숙소', 'Lower East Side stay', 40.718, -73.987, 'low', 180),
+      H('nyc-mid', '미드타운 숙소', 'Midtown stay', 40.7549, -73.984, 'mid', 280),
+      H('nyc-high', '센트럴파크 남쪽 숙소', 'Central Park South stay', 40.765, -73.976, 'high', 480)
+    ]
+  },
+  {
+    id: 'los-angeles', ko: '로스앤젤레스', en: 'Los Angeles', country: 'US', currency: 'USD',
+    aliases: ['로스앤젤레스', '로스엔젤레스', '엘에이', 'la', 'losangeles', 'los angeles'],
+    airports: ['LAX'],
+    airport: { id: 'lax-ap', code: 'LAX', ko: '로스앤젤레스국제공항', en: 'Los Angeles International Airport', lat: 33.9416, lng: -118.4085 },
+    sos: { police: '911', medical: '911', ko: '911이 경찰·소방·구급 공통입니다.', en: '911 covers police, fire, and medical.' },
+    places: [
+      P('la-ush', '유니버설 스튜디오 할리우드', 'Universal Studios Hollywood', 34.1381, -118.3534, 'activity', 240, 139, 'ticket', 'sight family signature busy', 9 * 60, 21 * 60),
+      P('la-grif', '그리피스 천문대', 'Griffith Observatory', 34.1184, -118.3004, 'sight', 90, 0, 'none', 'sight relax signature', 12 * 60, 22 * 60),
+      P('la-getty', '게티 센터', 'Getty Center', 34.078, -118.4741, 'sight', 150, 0, 'none', 'sight signature', 10 * 60, 17 * 60, [MON]),
+      P('la-pier', '산타모니카 피어', 'Santa Monica Pier', 34.0094, -118.4973, 'sight', 80, 0, 'none', 'relax family', 0, 24 * 60),
+      P('la-walk', '할리우드 명예의 거리', 'Hollywood Walk of Fame', 34.1016, -118.3269, 'sight', 50, 0, 'none', 'sight', 0, 24 * 60),
+      P('la-broad', '더 브로드', 'The Broad', 34.0545, -118.2506, 'sight', 80, 0, 'ticket', 'sight', 11 * 60, 17 * 60, [MON]),
+      P('la-rodeo', '로데오 드라이브', 'Rodeo Drive', 34.0696, -118.4012, 'shop', 70, 0, 'none', 'shop', 11 * 60, 19 * 60),
+      P('la-venice', '베니스 비치', 'Venice Beach', 33.985, -118.4695, 'sight', 70, 0, 'none', 'relax', 0, 24 * 60)
+    ],
+    foods: [
+      F('la-ino', '인앤아웃 할리우드', 'In-N-Out Burger Hollywood', 34.0984, -118.3438, 45, 14, 'family signature', 10 * 60, 22 * 60, 'lunch'),
+      F('la-panda', '판다 익스프레스', 'Panda Express', 34.1019, -118.3386, 35, 12, '', 10 * 60, 21 * 60, 'lunch dinner'),
+      F('la-gcm', '그랜드 센트럴 마켓', 'Grand Central Market', 34.0506, -118.2488, 70, 22, 'signature', 11 * 60, 18 * 60, 'lunch'),
+      F('la-gettycafe', '게티 센터 카페', 'Getty Center Cafe', 34.078, -118.474, 50, 18, '', 10 * 60, 16 * 60, 'lunch'),
+      F('la-bbq', '코리아타운 바베큐', 'Koreatown barbecue', 34.0626, -118.309, 80, 40, 'signature night', 16 * 60, 22 * 60, 'dinner')
+    ],
+    hotels: [
+      H('la-low', '코리아타운 숙소', 'Koreatown stay', 34.0615, -118.3005, 'low', 140),
+      H('la-mid', '할리우드 숙소', 'Hollywood stay', 34.102, -118.34, 'mid', 210),
+      H('la-high', '산타모니카 해변 숙소', 'Santa Monica beach stay', 34.0195, -118.4912, 'high', 320)
+    ]
+  },
+  {
+    id: 'bangkok', ko: '방콕', en: 'Bangkok', country: 'TH', currency: 'THB',
+    aliases: ['방콕', 'bangkok'],
+    airports: ['BKK'],
+    airport: { id: 'bkk-ap', code: 'BKK', ko: '수완나품공항', en: 'Suvarnabhumi Airport', lat: 13.69, lng: 100.7501 },
+    sos: { police: '191', medical: '1669', ko: '경찰 191 · 구급 1669 · 관광경찰 1155', en: 'Police 191 · Ambulance 1669 · Tourist police 1155' },
+    places: [
+      P('bkk-palace', '왕궁', 'Grand Palace', 13.75, 100.4913, 'sight', 120, 500, 'ticket', 'sight signature', 8 * 60 + 30, 15 * 60 + 30),
+      P('bkk-arun', '왓아룬', 'Wat Arun', 13.7437, 100.4889, 'sight', 70, 200, 'ticket', 'sight signature', 8 * 60, 17 * 60),
+      P('bkk-pho', '왓포', 'Wat Pho', 13.7465, 100.493, 'sight', 70, 300, 'ticket', 'sight', 8 * 60, 18 * 60),
+      P('bkk-chat', '짜뚜짝 주말시장', 'Chatuchak Weekend Market', 13.7999, 100.5501, 'shop', 120, 0, 'none', 'shop', 9 * 60, 18 * 60, [MON, TUE, 3, 4, FRI]),
+      P('bkk-siam', '시암', 'Siam', 13.7466, 100.5347, 'shop', 80, 0, 'none', 'shop', 10 * 60, 21 * 60),
+      P('bkk-china', '야와랏', 'Yaowarat Chinatown', 13.74, 100.5096, 'sight', 70, 0, 'none', 'food night', 11 * 60, 22 * 60)
+    ],
+    foods: [
+      F('bkk-boat', '강변 식사', 'Riverside dinner', 13.724, 100.514, 70, 600, 'relax', 17 * 60, 22 * 60, 'dinner'),
+      F('bkk-street', '노점 식사', 'Street food stall', 13.743, 100.498, 40, 150, 'signature', 10 * 60, 21 * 60, 'lunch dinner'),
+      F('bkk-cafe', '카페', 'Cafe', 13.74, 100.54, 40, 180, '', 8 * 60, 18 * 60, 'breakfast lunch')
+    ],
+    hotels: [
+      H('bkk-low', '카오산 숙소', 'Khao San stay', 13.759, 100.497, 'low', 1200),
+      H('bkk-mid', '시암 숙소', 'Siam stay', 13.746, 100.534, 'mid', 2800),
+      H('bkk-high', '강변 숙소', 'Riverside stay', 13.724, 100.514, 'high', 5500)
+    ]
+  },
+  {
+    id: 'singapore', ko: '싱가포르', en: 'Singapore', country: 'SG', currency: 'SGD',
+    aliases: ['싱가포르', 'singapore'],
+    airports: ['SIN'],
+    airport: { id: 'sin-ap', code: 'SIN', ko: '창이공항', en: 'Changi Airport', lat: 1.3644, lng: 103.9915 },
+    sos: { police: '999', medical: '995', ko: '경찰 999 · 구급 995', en: 'Police 999 · Ambulance 995' },
+    places: [
+      P('sin-mbs', '마리나베이 샌즈 전망', 'Marina Bay Sands viewpoint', 1.2834, 103.8607, 'sight', 60, 0, 'none', 'sight signature', 0, 24 * 60),
+      P('sin-garden', '가든스 바이 더 베이', 'Gardens by the Bay', 1.2816, 103.8636, 'sight', 120, 28, 'ticket', 'sight signature family', 9 * 60, 21 * 60),
+      P('sin-merlion', '머라이언', 'Merlion', 1.2868, 103.8545, 'sight', 30, 0, 'none', 'sight', 0, 24 * 60),
+      P('sin-sentosa', '센토사', 'Sentosa', 1.2494, 103.8303, 'activity', 180, 40, 'ticket', 'family relax', 10 * 60, 19 * 60),
+      P('sin-haji', '하지레인', 'Haji Lane', 1.3008, 103.8592, 'shop', 60, 0, 'none', 'shop', 12 * 60, 20 * 60),
+      P('sin-china', '차이나타운', 'Chinatown', 1.2839, 103.8436, 'sight', 70, 0, 'none', 'food sight', 10 * 60, 21 * 60)
+    ],
+    foods: [
+      F('sin-max', '맥스웰 푸드센터', 'Maxwell Food Centre', 1.2803, 103.8445, 50, 8, 'signature', 8 * 60, 21 * 60, 'breakfast lunch dinner'),
+      F('sin-laksa', '락사', 'Laksa', 1.283, 103.844, 40, 10, '', 10 * 60, 20 * 60, 'lunch dinner'),
+      F('sin-chili', '칠리 크랩', 'Chili crab', 1.28, 103.845, 80, 60, 'signature night', 17 * 60, 22 * 60, 'dinner')
+    ],
+    hotels: [
+      H('sin-low', '차이나타운 숙소', 'Chinatown stay', 1.283, 103.844, 'low', 160),
+      H('sin-mid', '마리나베이 숙소', 'Marina Bay stay', 1.2905, 103.852, 'mid', 320),
+      H('sin-high', '마리나베이 샌즈 숙소', 'Marina Bay Sands stay', 1.283, 103.859, 'high', 650)
+    ]
+  },
+  {
+    id: 'rome', ko: '로마', en: 'Rome', country: 'IT', currency: 'EUR',
+    aliases: ['로마', 'rome', 'roma'],
+    airports: ['FCO'],
+    airport: { id: 'rom-ap', code: 'FCO', ko: '피우미치노공항', en: 'Fiumicino Airport', lat: 41.8003, lng: 12.2389 },
+    sos: { police: '112', medical: '118', ko: '유럽 공통 112 · 구급 118', en: 'EU 112 · Ambulance 118' },
+    places: [
+      P('rom-col', '콜로세움', 'Colosseum', 41.8902, 12.4922, 'sight', 120, 18, 'ticket', 'sight signature', 9 * 60, 19 * 60),
+      P('rom-vat', '바티칸 박물관', 'Vatican Museums', 41.9065, 12.4536, 'sight', 150, 20, 'ticket', 'sight signature', 8 * 60, 18 * 60, [SUN]),
+      P('rom-trevi', '트레비 분수', 'Trevi Fountain', 41.9009, 12.4833, 'sight', 30, 0, 'none', 'sight', 0, 24 * 60),
+      P('rom-pan', '판테온', 'Pantheon', 41.8986, 12.4769, 'sight', 40, 5, 'ticket', 'sight', 9 * 60, 19 * 60),
+      P('rom-tras', '트라스테베레', 'Trastevere', 41.8893, 12.47, 'sight', 80, 0, 'none', 'food relax night', 11 * 60, 22 * 60)
+    ],
+    foods: [
+      F('rom-pasta', '까르보나라', 'Roman trattoria', 41.895, 12.472, 70, 25, 'signature', 12 * 60, 22 * 60, 'lunch dinner'),
+      F('rom-gelato', '젤라또', 'Gelato', 41.899, 12.479, 20, 5, '', 11 * 60, 22 * 60, 'lunch dinner'),
+      F('rom-coffee', '에스프레소', 'Espresso bar', 41.899, 12.476, 20, 3, '', 7 * 60, 18 * 60, 'breakfast lunch')
+    ],
+    hotels: [
+      H('rom-low', '테르미니 숙소', 'Termini stay', 41.901, 12.501, 'low', 120),
+      H('rom-mid', '판테온 인근 숙소', 'Centro stay', 41.898, 12.476, 'mid', 190),
+      H('rom-high', '트라스테베레 숙소', 'Trastevere stay', 41.889, 12.47, 'high', 320)
+    ]
+  },
+  {
+    id: 'barcelona', ko: '바르셀로나', en: 'Barcelona', country: 'ES', currency: 'EUR',
+    aliases: ['바르셀로나', 'barcelona'],
+    airports: ['BCN'],
+    airport: { id: 'bcn-ap', code: 'BCN', ko: '바르셀로나 엘프라트공항', en: 'Barcelona–El Prat Airport', lat: 41.2974, lng: 2.0833 },
+    sos: { police: '112', medical: '112', ko: '유럽 공통 112', en: 'EU emergency 112' },
+    places: [
+      P('bcn-sag', '사그라다 파밀리아', 'Sagrada Família', 41.4036, 2.1744, 'sight', 90, 26, 'ticket', 'sight signature', 9 * 60, 18 * 60),
+      P('bcn-guell', '구엘 공원', 'Park Güell', 41.4145, 2.1527, 'sight', 80, 10, 'ticket', 'sight relax', 9 * 60, 18 * 60),
+      P('bcn-gothic', '고딕 지구', 'Gothic Quarter', 41.3833, 2.1769, 'sight', 80, 0, 'none', 'sight', 9 * 60, 21 * 60),
+      P('bcn-boq', '라 보케리아', 'La Boqueria', 41.3817, 2.1715, 'shop', 50, 0, 'none', 'food shop', 8 * 60, 20 * 60),
+      P('bcn-beach', '바르셀로네타', 'Barceloneta', 41.3785, 2.1924, 'sight', 70, 0, 'none', 'relax family', 0, 24 * 60)
+    ],
+    foods: [
+      F('bcn-tapas', '타파스', 'Tapas bar', 41.382, 2.175, 70, 25, 'signature', 12 * 60, 23 * 60, 'lunch dinner'),
+      F('bcn-paella', '파에야', 'Paella', 41.379, 2.189, 70, 28, '', 13 * 60, 16 * 60, 'lunch'),
+      F('bcn-cafe', '커피', 'Cafe', 41.383, 2.174, 30, 4, '', 8 * 60, 18 * 60, 'breakfast lunch')
+    ],
+    hotels: [
+      H('bcn-low', '엘 라발 숙소', 'El Raval stay', 41.38, 2.168, 'low', 110),
+      H('bcn-mid', '고딕 지구 숙소', 'Gothic Quarter stay', 41.382, 2.176, 'mid', 180),
+      H('bcn-high', '바르셀로네타 숙소', 'Barceloneta stay', 41.379, 2.192, 'high', 300)
+    ]
+  }
+];
+
+let memoryOnly = false;
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { v: 1, lang: 'ko', profile: null, trips: [] };
+    const data = JSON.parse(raw);
+    data.trips = Array.isArray(data.trips) ? data.trips : [];
+    data.v = 1;
+    data.lang = data.lang || 'ko';
+    return data;
+  } catch (err) {
+    memoryOnly = true;
+    return { v: 1, lang: 'ko', profile: null, trips: [] };
+  }
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    ui.saveError = '';
+  } catch (err) {
+    memoryOnly = true;
+    ui.saveError = 'full';
+  }
+}
+let db = load();
+const ui = {
+  screen: 'home', tripId: null, tab: 'plan', day: 0, sheet: null,
+  lang: db.lang || 'ko', sim: null, notice: '', loginError: '', formError: '',
+  geo: null, geoError: '', saveError: '', draft: null
+};
+
+function en() { return ui.lang === 'en'; }
+function tf(ko, enText) { return en() ? enText : ko; }
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3); }
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function norm(s) { return String(s || '').toLowerCase().replace(/[\s.'’,.-]/g, ''); }
+function cityById(id) { return CITIES.find((c) => c.id === id) || null; }
+function isoDate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function eachDate(start, end) {
+  const out = [];
+  const d = new Date(start + 'T00:00:00');
+  const last = new Date(end + 'T00:00:00');
+  if (Number.isNaN(d.getTime()) || Number.isNaN(last.getTime())) return out;
+  while (d <= last) {
+    out.push(isoDate(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+function weekday(iso) { return new Date(iso + 'T00:00:00').getDay(); }
+function fmtDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const wk = en() ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '월', '화', '수', '목', '금', '토'];
+  return en() ? wk[dt.getDay()] + ' ' + m + '/' + d : m + '/' + d + ' (' + wk[dt.getDay()] + ')';
+}
+function fmtMin(min) {
+  if (min == null || Number.isNaN(min)) return '—';
+  const extra = Math.floor(min / 1440);
+  let m = ((min % 1440) + 1440) % 1440;
+  const h = Math.floor(m / 60);
+  const mm = String(m % 60).padStart(2, '0');
+  let core;
+  if (en()) {
+    const ap = h < 12 ? 'AM' : 'PM';
+    const h12 = h % 12 || 12;
+    core = h12 + ':' + mm + ' ' + ap;
+  } else {
+    const ap = h < 12 ? '오전' : '오후';
+    const h12 = h % 12 || 12;
+    core = ap + ' ' + h12 + ':' + mm;
+  }
+  if (!extra) return core;
+  return core + (en() ? ' +' + extra + 'd' : ' +' + extra + '일');
+}
+function fmtDur(min) {
+  min = Math.round(Math.abs(min || 0));
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (en()) {
+    if (h && m) return h + 'h ' + m + 'm';
+    if (h) return h + 'h';
+    return m + 'm';
+  }
+  if (h && m) return h + '시간 ' + m + '분';
+  if (h) return h + '시간';
+  return m + '분';
+}
+function fmtHM(min) {
+  let m = ((Math.round(min) % 1440) + 1440) % 1440;
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+function parseHM(value) {
+  const m = String(value || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+function convert(amount, from, to) {
+  const a = Number(amount) || 0;
+  if (!from || from === to) return a;
+  const krw = a * (RATES[from] || RATES.USD);
+  return krw / (RATES[to] || RATES.USD);
+}
+function money(amount, cur) {
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return '—';
+  const digits = ['KRW', 'JPY', 'VND'].includes(cur) ? 0 : 0;
+  try {
+    return new Intl.NumberFormat(en() ? 'en-US' : 'ko-KR', { style: 'currency', currency: cur || 'KRW', maximumFractionDigits: digits }).format(Math.round(n));
+  } catch (err) {
+    return Math.round(n) + ' ' + (cur || '');
+  }
+}
+function moneyPair(amount, cur) {
+  if (!Number.isFinite(Number(amount))) return '—';
+  if (cur === 'KRW') return money(amount, cur);
+  return money(amount, cur) + ' · ' + money(convert(amount, cur, 'KRW'), 'KRW');
+}
+function km(a, b) {
+  if (!a || !b || a.lat == null || b.lat == null || a.lng == null || b.lng == null) return null;
+  const R = 6371;
+  const p = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * p;
+  const dLng = (b.lng - a.lng) * p;
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+function travelBetween(a, b, mode) {
+  const d = km(a, b);
+  if (d == null) return { km: null, min: 20, unverified: true };
+  if (d < 0.05) return { km: 0, min: 0, unverified: false };
+  const table = {
+    walk: { speed: 4.2, factor: 1.2, extra: 0, floor: 6 },
+    rental: { speed: 28, factor: 1.45, extra: 4, floor: 8 },
+    transit: { speed: 18, factor: 1.55, extra: 8, floor: 10 }
+  };
+  const t = table[mode] || table.transit;
+  const road = d * t.factor;
+  let min = Math.round(road / t.speed * 60 + t.extra);
+  min = Math.max(t.floor, min);
+  return { km: Math.round(road * 10) / 10, min, unverified: false };
+}
+function matchCity(q) {
+  const n = norm(q);
+  if (!n) return null;
+  let best = null;
+  let score = 0;
+  for (const c of CITIES) {
+    const names = [c.ko, c.en, ...(c.aliases || [])];
+    for (const name of names) {
+      const nn = norm(name);
+      if (!nn) continue;
+      if (nn.length < 4) {
+        if (n === nn) return c;
+        continue;
+      }
+      if (n === nn) return c;
+      if (n.includes(nn) || nn.includes(n)) {
+        if (nn.length > score) { best = c; score = nn.length; }
+      }
+    }
+  }
+  return best;
+}
+function itemName(item) {
+  if (!item) return '';
+  return en() ? (item.en || item.ko) : (item.ko || item.en);
+}
+function placeName(p) { return itemName(p); }
+function modeLabel(mode) {
+  return { transit: tf('대중교통', 'Transit'), walk: tf('도보', 'Walk'), rental: tf('렌터카', 'Rental car') }[mode] || mode;
+}
+function catLabel(cat) {
+  return {
+    sight: tf('관광', 'Sight'), activity: tf('액티비티', 'Activity'), food: tf('식사', 'Meal'),
+    hotel: tf('숙소', 'Stay'), transport: tf('이동', 'Transit'), shop: tf('쇼핑', 'Shop')
+  }[cat] || cat;
+}
+function catColor(cat) {
+  return { food: '#d24b2e', hotel: '#243044', transport: '#8d6b32', shop: '#a14d73', sight: '#0f6a4e', activity: '#0b6e8a' }[cat] || '#0f6a4e';
+}
+function phase(trip) {
+  const today = isoDate(new Date());
+  if (today < trip.start) return 'before';
+  if (today > trip.end) return 'after';
+  return 'during';
+}
+function phaseLabel(p) {
+  return { before: tf('여행 전', 'Before'), during: tf('여행 중', 'On trip'), after: tf('여행 후', 'After') }[p] || p;
+}
+function needsFlight(originAirport, city) {
+  if (!city) return true;
+  return !city.airports.includes(String(originAirport || '').toUpperCase());
+}
+function scorePlace(p, input) {
+  let s = 2;
+  const tags = p.tags || [];
+  for (const t of input.purposes || []) if (tags.includes(t)) s += 3;
+  if (tags.includes('signature')) s += 5;
+  if ((p.minutes || 0) >= 180 && p.book === 'ticket') s += 4;
+  if (input.age === 'kids' && tags.includes('family')) s += 4;
+  if ((input.age === 'kids' || input.age === '50') && tags.includes('night')) s -= 6;
+  if ((input.purposes || []).includes('relax') && tags.includes('busy')) s -= 5;
+  if ((input.purposes || []).includes('relax') && tags.includes('relax')) s += 3;
+  if ((input.purposes || []).includes('shop') && tags.includes('shop')) s += 3;
+  if ((input.purposes || []).includes('family') && tags.includes('family')) s += 3;
+  return s;
+}
+function pickNext(list, loc, mode, maxMin, input) {
+  let best = null;
+  let bestScore = -1e9;
+  for (const p of list) {
+    const tr = travelBetween(loc, p, mode);
+    if (tr.unverified || tr.min > maxMin) continue;
+    const sc = scorePlace(p, input) * 10 - tr.min / 25;
+    if (sc > bestScore) { bestScore = sc; best = p; }
+  }
+  return best;
+}
+function paceFor(input) {
+  const table = { kids: { am: 1, pm: 1 }, '50': { am: 1, pm: 1 }, '20': { am: 2, pm: 1 }, '30': { am: 1, pm: 1 } };
+  const base = table[input.age] || { am: 1, pm: 1 };
+  if ((input.purposes || []).includes('relax')) return { am: 1, pm: 1 };
+  return base;
+}
+function toItem(p, extra) {
+  const item = {
+    id: uid(), sourceId: p.id || '', ko: p.ko, en: p.en || p.ko,
+    lat: p.lat ?? null, lng: p.lng ?? null, cat: p.cat || 'sight',
+    minutes: p.minutes || 60, cost: p.cost || 0, book: p.book || 'none',
+    tags: p.tags ? p.tags.slice() : [], openMin: p.openMin ?? null, closeMin: p.closeMin ?? null,
+    startMin: 9 * 60, pinned: false, travelMin: 0, travelKm: 0, travelUnverified: false,
+    address: '', confirmation: '', memo: '', doneAt: null, warn: '', noteKo: '', noteEn: ''
+  };
+  if (extra) Object.assign(item, extra);
+  return item;
+}
+function rechain(items, transport, anchor) {
+  if (!items) return;
+  for (let i = 0; i < items.length; i++) {
+    const prev = i === 0 ? anchor : items[i - 1];
+    if (!prev) {
+      items[i].travelMin = 0;
+      items[i].travelKm = 0;
+      items[i].travelUnverified = false;
+    } else {
+      const tr = travelBetween(prev, items[i], transport);
+      items[i].travelMin = tr.min;
+      items[i].travelKm = tr.km;
+      items[i].travelUnverified = !!tr.unverified;
+    }
+    if (i === 0 && !items[i].pinned && items[i].openMin != null && items[i].startMin < items[i].openMin) {
+      items[i].startMin = items[i].openMin;
+    }
+    if (i > 0 && !items[i].pinned) {
+      let start = items[i - 1].startMin + items[i - 1].minutes + (items[i].travelMin || 0);
+      if (items[i].openMin != null && start < items[i].openMin) start = items[i].openMin;
+      items[i].startMin = start;
+      items[i].overlap = false;
+    } else if (i > 0 && items[i].pinned) {
+      const earliest = items[i - 1].startMin + items[i - 1].minutes + (items[i].travelMin || 0);
+      items[i].overlap = items[i].startMin + 1 < earliest;
+    } else {
+      items[i].overlap = false;
+    }
+    items[i].warn = '';
+    if (items[i].overlap) items[i].warn = items[i].pinned ? 'booked' : 'overlap';
+    else if (items[i].closeMin != null && items[i].startMin + items[i].minutes > items[i].closeMin + 20) items[i].warn = 'hours';
+    else if (items[i].lat == null) items[i].warn = 'unverified';
+  }
+}
+function rechainTrip(trip) {
+  trip.days.forEach((day, i) => rechain(day.items, trip.transport, anchorFor(trip, i)));
+}
+function anchorFor(trip, dayIndex) {
+  if (!trip.anchor || trip.anchor.lat == null) return null;
+  const day = trip.days[dayIndex];
+  if (!day || !day.items.length) return trip.anchor;
+  if (dayIndex === 0 && day.items[0].cat === 'transport') return null;
+  return trip.anchor;
+}
+function eachItem(trip, fn) {
+  trip.days.forEach((day, d) => day.items.forEach((it, i) => fn(it, d, i)));
+}
+function bookingDone(trip, item) {
+  return trip.bookings.some((b) => b.status === 'done' && b.itemId && b.itemId === item.id);
+}
+function flightQuote(trip) {
+  const city = cityById(trip.cityId);
+  if (city && !needsFlight(trip.originAirport, city)) return null;
+  const origin = HUBS[trip.originAirport];
+  const dest = city ? city.airport : null;
+  if (!origin || !dest) return { amount: 0, unknown: true, km: null, per: null };
+  const d = km(origin, dest) || 0;
+  const perUsd = Math.max(80, Math.round((100 + d * 0.055) / 10) * 10);
+  return { amount: convert(perUsd * trip.party, 'USD', trip.budgetCur), unknown: false, km: Math.round(d), per: perUsd };
+}
+function hotelQuote(trip) {
+  if (!trip.hotel) return null;
+  const nights = Math.max(0, trip.days.length - 1);
+  if (!nights) return null;
+  const rooms = Math.max(1, Math.ceil(trip.party / 3));
+  const local = trip.hotel.night * nights * rooms;
+  return { nights, rooms, night: trip.hotel.night, amount: convert(local, trip.costCur, trip.budgetCur) };
+}
+function addonAmount(trip, key, fallback) {
+  const b = (trip.bookings || []).find((x) => x.key === key);
+  if (b && b.status === 'done' && b.paid != null && b.paid !== '') return convert(Number(b.paid) || 0, b.paidCur || trip.budgetCur, trip.budgetCur);
+  return fallback || 0;
+}
+function itemPlanCost(trip, item) {
+  const b = (trip.bookings || []).find((x) => x.itemId === item.id && (x.kind === 'ticket' || x.kind === 'tour'));
+  if (b && b.status === 'done' && b.paid != null && b.paid !== '') return convert(Number(b.paid) || 0, b.paidCur || trip.budgetCur, trip.budgetCur);
+  if (item.cat === 'hotel' || item.cat === 'transport') return 0;
+  return convert((Number(item.cost) || 0) * trip.party, trip.costCur || trip.budgetCur, trip.budgetCur);
+}
+function breakdown(trip) {
+  const cur = trip.budgetCur;
+  const rows = [];
+  const add = (key, ko, enText, amount) => {
+    if (!amount || amount < 1) return;
+    rows.push({ key, ko, en: enText, amount });
+  };
+  const fq = flightQuote(trip);
+  add('flight', '항공', 'Flights', addonAmount(trip, 'flight', fq && !fq.unknown ? fq.amount : 0));
+  const hq = hotelQuote(trip);
+  add('stay', '숙소', 'Stay', addonAmount(trip, 'stay', hq ? hq.amount : 0));
+  if (trip.transport === 'rental') add('rental', '렌터카', 'Rental car', addonAmount(trip, 'rental', convert(55 * trip.days.length, 'USD', cur)));
+  const city = cityById(trip.cityId);
+  if (city && trip.originCountry && trip.originCountry !== city.country) add('esim', 'eSIM', 'eSIM', addonAmount(trip, 'esim', convert(12 * trip.party, 'USD', cur)));
+  let food = 0, acts = 0, shop = 0;
+  eachItem(trip, (it) => {
+    const c = itemPlanCost(trip, it);
+    if (it.cat === 'food') food += c;
+    else if (it.cat === 'shop') shop += c;
+    else if (it.cat === 'sight' || it.cat === 'activity') acts += c;
+  });
+  add('food', '식사', 'Food', food);
+  add('activity', '관광·입장', 'Sights', acts);
+  add('shop', '쇼핑', 'Shopping', shop);
+  const total = rows.reduce((s, r) => s + r.amount, 0);
+  return { rows, total, cur, flightUnknown: !!(fq && fq.unknown) };
+}
+function pickHotel(city, input, nights) {
+  const rooms = Math.max(1, Math.ceil(input.party / 3));
+  const budgetLocal = convert(input.budget, input.budgetCur, city.currency);
+  const perNightRoom = nights > 0 ? (budgetLocal * 0.34) / nights / rooms : 0;
+  const wantHigh = (input.purposes || []).includes('relax');
+  const order = wantHigh ? ['high', 'mid', 'low'] : ['mid', 'low', 'high'];
+  for (const tier of order) {
+    const h = city.hotels.find((x) => x.tier === tier);
+    if (h && (perNightRoom <= 0 || h.night <= perNightRoom)) return Object.assign({}, h);
+  }
+  return Object.assign({}, city.hotels.slice().sort((a, b) => a.night - b.night)[0]);
+}
+function applyHotel(trip, hotel) {
+  trip.hotel = {
+    id: hotel.id, ko: hotel.ko, en: hotel.en, lat: hotel.lat, lng: hotel.lng,
+    tier: hotel.tier, night: hotel.night
+  };
+  trip.anchor = { ko: hotel.ko, en: hotel.en, lat: hotel.lat, lng: hotel.lng };
+  eachItem(trip, (it) => {
+    if (it.cat !== 'hotel') return;
+    it.lat = hotel.lat; it.lng = hotel.lng;
+    if (String(it.ko).includes('체크인')) { it.ko = hotel.ko + ' 체크인'; it.en = 'Check in · ' + hotel.en; }
+    else if (String(it.ko).includes('체크아웃')) { it.ko = hotel.ko + ' 체크아웃'; it.en = 'Check out · ' + hotel.en; }
+  });
+}
+function downgradeHotel(trip) {
+  const city = cityById(trip.cityId);
+  if (!city || !trip.hotel) return false;
+  const cheaper = city.hotels.filter((h) => h.night < trip.hotel.night - 1).sort((a, b) => b.night - a.night)[0];
+  if (!cheaper) return false;
+  applyHotel(trip, cheaper);
+  return true;
+}
+function dropOnePaidStop(trip) {
+  let worst = null;
+  trip.days.forEach((day, di) => {
+    const sights = day.items.filter((it) => it.cat === 'sight' || it.cat === 'activity' || it.cat === 'shop');
+    day.items.forEach((it, ii) => {
+      if (!(it.cat === 'sight' || it.cat === 'activity' || it.cat === 'shop')) return;
+      if (bookingDone(trip, it)) return;
+      if ((Number(it.cost) || 0) <= 0 && it.book === 'none') return;
+      if (sights.length <= 1) return;
+      const c = it.cost * trip.party;
+      if (!worst || c > worst.c) worst = { di, ii, c };
+    });
+  });
+  if (!worst) return false;
+  trip.days[worst.di].items.splice(worst.ii, 1);
+  return true;
+}
+function fitBudget(trip) {
+  let guard = 0;
+  while (breakdown(trip).total > trip.budget && guard++ < 12) {
+    if (downgradeHotel(trip)) continue;
+    if (!dropOnePaidStop(trip)) break;
+  }
+  rechainTrip(trip);
+}
+function blankBooking(extra) {
+  return Object.assign({
+    id: uid(), status: 'todo', confirmation: '', address: '', memo: '',
+    paid: null, paidCur: 'KRW', bookedDate: '', bookedTime: ''
+  }, extra);
+}
+function syncBookings(trip) {
+  const wanted = wantedBookings(trip);
+  const keep = [];
+  const seen = new Set();
+  for (const b of trip.bookings || []) {
+    const w = wanted.find((x) => x.key === b.key);
+    if (b.status === 'done') {
+      if (w) {
+        b.titleKo = w.titleKo; b.titleEn = w.titleEn;
+        b.reasonKo = w.reasonKo; b.reasonEn = w.reasonEn;
+        b.productKo = w.productKo; b.productEn = w.productEn;
+        b.itemId = w.itemId; b.dayIndex = w.dayIndex; b.whenKo = w.whenKo; b.whenEn = w.whenEn;
+        b.url = w.url; b.url2 = w.url2; b.partner = w.partner; b.partner2 = w.partner2;
+      }
+      keep.push(b); seen.add(b.key); continue;
+    }
+    if (!w) continue;
+    const next = Object.assign({}, b, w, {
+      id: b.id, status: 'todo', confirmation: b.confirmation || '', address: b.address || '',
+      memo: b.memo || '', paid: b.paid, paidCur: b.paidCur || trip.budgetCur,
+      bookedDate: b.bookedDate || '', bookedTime: b.bookedTime || ''
+    });
+    keep.push(next); seen.add(b.key);
+  }
+  for (const w of wanted) {
+    if (seen.has(w.key)) continue;
+    keep.push(blankBooking(Object.assign({ paidCur: trip.budgetCur }, w)));
+  }
+  trip.bookings = keep;
+}
+function gFlightUrl(trip, city) {
+  const dest = city ? city.airport.code : trip.destinationQuery;
+  const q = trip.originAirport + ' to ' + dest + ' on ' + trip.start;
+  return 'https://www.google.com/travel/flights?q=' + encodeURIComponent(q);
+}
+function gHotelUrl(trip, city) {
+  const text = city ? city.en : trip.destinationQuery;
+  return 'https://www.agoda.com/search?checkIn=' + trip.start + '&checkOut=' + trip.end + '&adults=' + trip.party + '&searchText=' + encodeURIComponent(text);
+}
+function gHotelUrl2(trip, city) {
+  const text = city ? city.en : trip.destinationQuery;
+  return 'https://www.google.com/travel/hotels/' + encodeURIComponent(text);
+}
+function klookUrl(name) { return 'https://www.klook.com/search/?query=' + encodeURIComponent(name); }
+function gygUrl(name) { return 'https://www.getyourguide.com/s/?q=' + encodeURIComponent(name); }
+function esimUrl(country) { return 'https://www.airalo.com/' + encodeURIComponent(String(country || '').toLowerCase()) + '-esim'; }
+function rentalUrl(city, trip) {
+  const q = 'car rental ' + (city ? city.en : trip.destinationQuery) + ' ' + trip.start;
+  return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+}
+function wantedBookings(trip) {
+  const city = cityById(trip.cityId);
+  const list = [];
+  const destKo = city ? city.ko : trip.destinationQuery;
+  const destEn = city ? city.en : trip.destinationQuery;
+  if (!city || needsFlight(trip.originAirport, city)) {
+    const q = flightQuote(trip);
+    list.push({
+      key: 'flight', kind: 'flight', itemId: '', dayIndex: 0,
+      titleKo: trip.originAirport + ' → ' + (city ? city.airport.code : destKo),
+      titleEn: trip.originAirport + ' → ' + (city ? city.airport.code : destEn),
+      reasonKo: '다른 도시로 이동하므로 항공권이 필요합니다.',
+      reasonEn: 'The trip changes cities, so flights need a booking.',
+      whenKo: fmtDate(trip.start) + ' 출발', whenEn: 'Depart ' + fmtDate(trip.start),
+      productKo: q && !q.unknown ? ('1인 약 $' + q.per + ' · 예상') : '검색 결과에서 가격 확인',
+      productEn: q && !q.unknown ? ('About $' + q.per + ' per person · estimate') : 'Check the fare in search results',
+      price: q && !q.unknown ? Math.round(q.amount) : 0,
+      priceCur: trip.budgetCur,
+      partner: 'Google Flights', partner2: '',
+      url: gFlightUrl(trip, city), url2: ''
+    });
+  }
+  const hq = hotelQuote(trip);
+  if (hq || !city) {
+    const nights = Math.max(1, trip.days.length - 1);
+    list.push({
+      key: 'stay', kind: 'stay', itemId: (trip.days[0] && trip.days[0].items.find((i) => i.cat === 'hotel') || {}).id || '', dayIndex: 0,
+      titleKo: (trip.hotel && trip.hotel.ko) || (destKo + ' 숙소'),
+      titleEn: (trip.hotel && trip.hotel.en) || (destEn + ' stay'),
+      reasonKo: nights + '박을 머물 숙소가 필요합니다.',
+      reasonEn: 'A place to stay is needed for ' + nights + ' night' + (nights > 1 ? 's' : '') + '.',
+      whenKo: trip.start + ' – ' + trip.end, whenEn: trip.start + ' – ' + trip.end,
+      productKo: trip.hotel ? (hq.rooms + '실 · ' + hq.nights + '박 · 1박 ' + money(trip.hotel.night, trip.costCur) + ' 예상') : '지역 검색',
+      productEn: trip.hotel ? (hq.rooms + ' room · ' + hq.nights + ' nights · ' + money(trip.hotel.night, trip.costCur) + ' / night estimate') : 'Search the area',
+      price: hq ? Math.round(hq.amount) : 0, priceCur: trip.budgetCur,
+      partner: 'Agoda', partner2: 'Google Hotels',
+      url: gHotelUrl(trip, city), url2: gHotelUrl2(trip, city)
+    });
+  }
+  eachItem(trip, (it, d) => {
+    if (it.book !== 'ticket' && it.book !== 'tour') return;
+    const kind = it.book === 'tour' ? 'tour' : 'ticket';
+    list.push({
+      key: kind + ':' + it.id, kind, itemId: it.id, dayIndex: d,
+      titleKo: it.ko, titleEn: it.en,
+      reasonKo: kind === 'tour' ? '일정에 예약이 필요한 투어·체험이 있습니다.' : '일정에 입장권 또는 시간 예약이 필요합니다.',
+      reasonEn: kind === 'tour' ? 'This stop needs a tour or activity booking.' : 'This stop needs a ticket or a timed entry.',
+      whenKo: fmtDate(trip.days[d].date) + ' ' + fmtMin(it.startMin),
+      whenEn: fmtDate(trip.days[d].date) + ' ' + fmtMin(it.startMin),
+      productKo: (it.cost > 0 ? money(it.cost, trip.costCur) + ' / 1인 예상' : '무료이거나 현장 확인'),
+      productEn: (it.cost > 0 ? money(it.cost, trip.costCur) + ' / person estimate' : 'Free or pay on site'),
+      price: Math.round(convert((Number(it.cost) || 0) * trip.party, trip.costCur, trip.budgetCur)),
+      priceCur: trip.budgetCur,
+      partner: 'Klook', partner2: 'GetYourGuide',
+      url: klookUrl(it.en || it.ko), url2: gygUrl(it.en || it.ko)
+    });
+  });
+  if (trip.transport === 'rental') {
+    list.push({
+      key: 'rental', kind: 'rental', itemId: '', dayIndex: 0,
+      titleKo: destKo + ' 렌터카', titleEn: destEn + ' rental car',
+      reasonKo: '이동 수단을 렌터카로 선택했습니다.',
+      reasonEn: 'The plan uses a rental car.',
+      whenKo: trip.start + ' – ' + trip.end, whenEn: trip.start + ' – ' + trip.end,
+      productKo: '1일 약 $55 예상', productEn: 'About $55 per day · estimate',
+      price: Math.round(convert(55 * trip.days.length, 'USD', trip.budgetCur)), priceCur: trip.budgetCur,
+      partner: tf('렌터카 검색', 'Car rental search'), partner2: '',
+      url: rentalUrl(city, trip), url2: ''
+    });
+  }
+  if (city && trip.originCountry && trip.originCountry !== city.country) {
+    list.push({
+      key: 'esim', kind: 'esim', itemId: '', dayIndex: 0,
+      titleKo: destKo + ' eSIM', titleEn: destEn + ' eSIM',
+      reasonKo: '입국 후 지도와 예약을 보려면 데이터가 필요합니다.',
+      reasonEn: 'Mobile data helps with maps and bookings after arrival.',
+      whenKo: trip.start + ' 이전', whenEn: 'Before ' + trip.start,
+      productKo: '1인 약 $12 예상', productEn: 'About $12 per person · estimate',
+      price: Math.round(convert(12 * trip.party, 'USD', trip.budgetCur)), priceCur: trip.budgetCur,
+      partner: 'Airalo', partner2: '',
+      url: esimUrl(city.country), url2: ''
+    });
+  }
+  return list;
+}
+function buildTrip(input) {
+  const city = matchCity(input.destination);
+  const dates = eachDate(input.start, input.end);
+  const trip = {
+    id: uid(), createdAt: new Date().toISOString(), confirmedAt: null,
+    titleKo: city ? city.ko : input.destination.trim(),
+    titleEn: city ? city.en : input.destination.trim(),
+    start: input.start, end: input.end,
+    originCountry: input.originCountry,
+    originAirport: String(input.originAirport || '').trim().toUpperCase(),
+    destinationQuery: input.destination.trim(),
+    cityId: city ? city.id : null,
+    party: input.party, age: input.age,
+    budget: input.budget, budgetCur: input.budgetCur,
+    purposes: input.purposes.slice(), transport: input.transport,
+    costCur: city ? city.currency : input.budgetCur,
+    days: [], bookings: [], expenses: [], photos: [],
+    hotel: null, anchor: null, stayAddress: ''
+  };
+  if (!city) {
+    trip.days = dates.map((date) => ({ date, items: [] }));
+    syncBookings(trip);
+    return trip;
+  }
+  const nights = Math.max(0, dates.length - 1);
+  if (nights > 0) applyHotel(trip, pickHotel(city, input, nights));
+  const pool = city.places.map((p) => Object.assign({}, p, { tags: p.tags.slice() }));
+  const used = new Set();
+  const pace = paceFor(input);
+  const maxHop = input.transport === 'walk' ? 45 : input.transport === 'rental' ? 70 : 80;
+  dates.forEach((date, di) => {
+    const isFirst = di === 0;
+    const isLast = di === dates.length - 1;
+    const wd = weekday(date);
+    const items = [];
+    let loc = trip.anchor || city.airport;
+    function take(p, extra) {
+      const item = toItem(p, extra);
+      if (p.id) used.add(extra && extra.freshId ? item.id : p.id);
+      items.push(item);
+      loc = item;
+      return item;
+    }
+    function available() {
+      return pool.filter((p) => !used.has(p.id) && !(p.closed || []).includes(wd));
+    }
+    function grab(count, opt) {
+      let took = 0;
+      for (let n = 0; n < count; n++) {
+        let list = available();
+        if (opt && opt.light) {
+          const light = list.filter((p) => !(p.tags || []).includes('signature') && (p.minutes || 0) <= 100);
+          if (light.length) list = light;
+        }
+        let cand = pickNext(list, loc, input.transport, maxHop, input);
+        if (!cand) cand = pickNext(available(), loc, input.transport, maxHop + 45, input);
+        if (!cand) break;
+        take(cand);
+        took = cand.minutes || 0;
+        if (took >= 180) break;
+      }
+      return took;
+    }
+    function addMeal(meal) {
+      let list = city.foods.filter((f) => !used.has(f.id) && (!f.meals || f.meals.includes(meal)));
+      let reuse = false;
+      if (!list.length) {
+        list = city.foods.filter((f) => !f.meals || f.meals.includes(meal));
+        reuse = true;
+      }
+      if (!list.length) return;
+      let cand = pickNext(list, loc, input.transport, 42, input);
+      if (!cand) cand = list.slice().sort((a, b) => (travelBetween(loc, a, input.transport).min || 999) - (travelBetween(loc, b, input.transport).min || 999))[0];
+      if (!cand) return;
+      if (reuse) cand = Object.assign({}, cand, { id: cand.id + '-' + uid() });
+      take(cand);
+    }
+    const flight = needsFlight(input.originAirport, city);
+    const relax = (input.purposes || []).includes('relax');
+    if (isFirst && isLast) {
+      if (flight) take(city.airport, { ko: city.airport.ko + ' 도착', en: 'Arrive at ' + city.airport.en, cat: 'transport', book: 'none', minutes: 50, cost: 0, tags: [], noteKo: '입국과 수하물 시간을 대략 넣었습니다.', noteEn: 'Includes a rough allowance for arrival and bags.' });
+      grab(1); addMeal('lunch');
+      if (flight) take(city.airport, { ko: city.airport.ko + ' 출발', en: 'Depart from ' + city.airport.en, cat: 'transport', book: 'none', minutes: 70, cost: 0, tags: [] });
+      items[0].startMin = flight ? 11 * 60 : (relax ? 10 * 60 : 9 * 60);
+    } else if (isFirst && flight) {
+      take(city.airport, { ko: city.airport.ko + ' 도착', en: 'Arrive at ' + city.airport.en, cat: 'transport', book: 'none', minutes: 50, cost: 0, tags: [], noteKo: '입국과 수하물 시간을 대략 넣었습니다.', noteEn: 'Includes a rough allowance for arrival and bags.' });
+      if (trip.hotel) take(trip.hotel, { ko: trip.hotel.ko + ' 체크인', en: 'Check in · ' + trip.hotel.en, cat: 'hotel', book: 'none', minutes: 40, cost: 0, openMin: 15 * 60, closeMin: null, noteKo: '체크인은 15:00 이전으로 잡지 않았습니다. 숙소 규정에 맞게 고치세요.', noteEn: 'Check-in is not placed before 3:00 PM. Adjust it to the property rule.' });
+      grab(1, { light: true }); addMeal('dinner');
+      items[0].startMin = 11 * 60;
+    } else if (isLast) {
+      if (trip.hotel) take(trip.hotel, { ko: trip.hotel.ko + ' 체크아웃', en: 'Check out · ' + trip.hotel.en, cat: 'hotel', book: 'none', minutes: 30, cost: 0, openMin: null, closeMin: null });
+      const hop = trip.hotel ? travelBetween(trip.hotel, city.airport, input.transport) : { min: 0 };
+      if (!flight || hop.min <= 75) grab(1);
+      addMeal('lunch');
+      if (flight) take(city.airport, { ko: city.airport.ko + ' 출발', en: 'Depart from ' + city.airport.en, cat: 'transport', book: 'none', minutes: 70, cost: 0, tags: [], noteKo: '실제 항공 시각 3시간 전에 공항에 있도록 옮기세요.', noteEn: 'Move this so you reach the airport about 3 hours before departure.' });
+      items[0].startMin = 9 * 60;
+    } else {
+      const heavy = grab(pace.am) >= 180;
+      if (heavy) grab(1);
+      addMeal('lunch');
+      if (!heavy) {
+        grab(pace.pm);
+        addMeal('dinner');
+      }
+      if (items[0]) items[0].startMin = relax ? 10 * 60 : 9 * 60;
+    }
+    trip.days.push({ date, items });
+  });
+  fitBudget(trip);
+  syncBookings(trip);
+  return trip;
+}
+function resolvePlace(city, q) {
+  if (!city) return null;
+  const n = norm(q);
+  if (!n) return null;
+  const all = city.places.concat(city.foods, city.hotels);
+  let best = null;
+  let score = 0;
+  for (const p of all) {
+    for (const name of [p.ko, p.en]) {
+      const nn = norm(name);
+      if (!nn) continue;
+      if (nn === n) return p;
+      if ((nn.includes(n) || n.includes(nn)) && nn.length > score) { best = p; score = nn.length; }
+    }
+  }
+  return best;
+}
+function cleanName(s) {
+  return String(s || '').replace(/\s+/g, ' ').replace(/(식사 장소|장소)$/g, '').trim();
+}
+function findByName(trip, q) {
+  const n = norm(cleanName(q));
+  if (!n) return null;
+  const hits = [];
+  eachItem(trip, (it, d, i) => {
+    const a = norm(it.ko); const b = norm(it.en);
+    if (a.includes(n) || b.includes(n) || (n.includes(a) && a.length > 3)) hits.push({ it, d, i });
+  });
+  if (!hits.length) return null;
+  return hits.find((h) => h.d === ui.day) || hits[0];
+}
+function findMeal(trip, which) {
+  const map = { '아침': [5 * 60, 11 * 60], '점심': [11 * 60, 16 * 60], '저녁': [16 * 60, 24 * 60], breakfast: [5 * 60, 11 * 60], lunch: [11 * 60, 16 * 60], dinner: [16 * 60, 24 * 60] };
+  const range = map[which] || map[String(which).toLowerCase()];
+  if (!range) return null;
+  const hits = [];
+  eachItem(trip, (it, d, i) => {
+    if (it.cat === 'food' && it.startMin >= range[0] && it.startMin < range[1]) hits.push({ it, d, i });
+  });
+  if (!hits.length) return null;
+  return hits.find((h) => h.d === ui.day) || hits[0];
+}
+function applyPlace(item, p, customName) {
+  if (p) {
+    item.sourceId = p.id || '';
+    item.ko = p.ko; item.en = p.en || p.ko;
+    item.lat = p.lat ?? null; item.lng = p.lng ?? null;
+    item.cat = p.cat || item.cat;
+    item.minutes = p.minutes || item.minutes;
+    item.cost = p.cost || 0;
+    item.book = p.book || 'none';
+    item.tags = p.tags ? p.tags.slice() : [];
+    item.openMin = p.openMin ?? null;
+    item.closeMin = p.closeMin ?? null;
+    item.warn = '';
+  } else {
+    item.sourceId = '';
+    item.ko = customName; item.en = customName;
+    item.lat = null; item.lng = null;
+    item.cost = 0; item.book = 'none';
+    item.openMin = null; item.closeMin = null;
+    item.warn = 'unverified';
+  }
+}
+function applyPlaceSafe(trip, item, p, customName) {
+  applyPlace(item, p, customName);
+  if (!bookingDone(trip, item)) item.pinned = false;
+}
+function recalc(trip) {
+  rechainTrip(trip);
+  syncBookings(trip);
+}
+function applyNl(trip, text) {
+  const raw = String(text || '').trim();
+  if (!raw) return { ok: false, code: 'empty' };
+  const lower = raw.toLowerCase();
+  if (/여유|일정을 줄|lighter|more relaxed|slow down/.test(lower) || /여유/.test(raw)) {
+    trip.days.forEach((day) => {
+      const idx = [];
+      day.items.forEach((it, i) => {
+        if ((it.cat === 'sight' || it.cat === 'shop' || it.cat === 'activity') && !bookingDone(trip, it)) idx.push(i);
+      });
+      if (idx.length >= 2) day.items.splice(idx[idx.length - 1], 1);
+    });
+    recalc(trip);
+    return { ok: true, code: 'relax' };
+  }
+  if (/예산에 맞|fit budget|within budget/.test(lower) || /예산/.test(raw) && /맞|줄/.test(raw)) {
+    fitBudget(trip); syncBookings(trip);
+    return { ok: true, code: 'budget' };
+  }
+  let m = raw.match(/(아침|점심|저녁)(?:\s*식사)?(?:\s*장소)?(?:을|를)?\s*(.+?)(?:으로|로)\s*(?:변경|바꿔|바꿔줘|바꾸(?:어)?|교체)/);
+  if (m) return replaceMeal(trip, m[1], m[2]);
+  m = raw.match(/change\s+(breakfast|lunch|dinner)\s+to\s+(.+)/i);
+  if (m) return replaceMeal(trip, m[1], m[2]);
+  m = raw.match(/(.+?)(?:을|를)\s*(\d+)\s*일차(?:로|으로)?\s*(?:옮겨(?:줘)?|이동(?:해)?(?:줘)?)/);
+  if (m) return moveNamed(trip, m[1], Number(m[2]) - 1);
+  m = raw.match(/move\s+(.+?)\s+to\s+day\s+(\d+)/i);
+  if (m) return moveNamed(trip, m[1], Number(m[2]) - 1);
+  m = raw.match(/(.+?)(?:을|를)\s*(.+?)(?:으로|로)\s*(?:변경|바꿔|바꿔줘|바꾸(?:어)?|교체)/);
+  if (m) return replaceNamed(trip, m[1], m[2]);
+  m = raw.match(/change\s+(.+?)\s+to\s+(.+)/i);
+  if (m) return replaceNamed(trip, m[1], m[2]);
+  m = raw.match(/(.+?)(?:을|를)?\s*(?:삭제|빼\s*줘|빼줘|제거)/);
+  if (m) return deleteNamed(trip, m[1]);
+  m = raw.match(/(?:delete|remove)\s+(.+)/i);
+  if (m) return deleteNamed(trip, m[1]);
+  m = raw.match(/(.+?)\s*(\d+)\s*분(?:으로)?\s*(?:변경|늘려|줄여|해)?/);
+  if (m && /체류|시간|분/.test(raw)) return setDurationNamed(trip, m[1], Number(m[2]));
+  return { ok: false, code: 'parse' };
+}
+function replaceMeal(trip, which, name) {
+  const hit = findMeal(trip, which);
+  if (!hit) return { ok: false, code: 'noitem' };
+  const city = cityById(trip.cityId);
+  const p = resolvePlace(city, name);
+  applyPlaceSafe(trip, hit.it, p, cleanName(name));
+  if (!p) hit.it.cat = 'food';
+  recalc(trip);
+  return { ok: true, code: p ? 'meal' : 'noplace' };
+}
+function replaceNamed(trip, from, name) {
+  const hit = findByName(trip, from);
+  if (!hit) return { ok: false, code: 'noitem' };
+  const city = cityById(trip.cityId);
+  const p = resolvePlace(city, name);
+  applyPlaceSafe(trip, hit.it, p, cleanName(name));
+  recalc(trip);
+  return { ok: true, code: p ? 'ok' : 'noplace' };
+}
+function deleteNamed(trip, name) {
+  const hit = findByName(trip, name);
+  if (!hit) return { ok: false, code: 'noitem' };
+  if (bookingDone(trip, hit.it)) return { ok: false, code: 'booked' };
+  trip.days[hit.d].items.splice(hit.i, 1);
+  recalc(trip);
+  return { ok: true, code: 'ok' };
+}
+function moveNamed(trip, name, dayIndex) {
+  const hit = findByName(trip, name);
+  if (!hit || !trip.days[dayIndex]) return { ok: false, code: 'noitem' };
+  const [sp] = trip.days[hit.d].items.splice(hit.i, 1);
+  if (!bookingDone(trip, sp)) sp.pinned = false;
+  trip.days[dayIndex].items.push(sp);
+  recalc(trip);
+  return { ok: true, code: 'ok' };
+}
+function setDurationNamed(trip, name, minutes) {
+  const hit = findByName(trip, name);
+  if (!hit) return { ok: false, code: 'noitem' };
+  hit.it.minutes = Math.max(15, Math.min(720, minutes));
+  recalc(trip);
+  return { ok: true, code: 'ok' };
+}
+function nlMessage(code) {
+  const map = {
+    empty: ['내용을 입력하세요.', 'Type a change first.'],
+    parse: ['이렇게 적어 보세요. “점심 식사 장소를 판다 익스프레스로 변경”', 'Try: change lunch to Panda Express'],
+    noitem: ['그 이름과 맞는 일정을 찾지 못했습니다.', 'No stop matched that name.'],
+    noplace: ['목록에 없는 이름이라 지도 좌표 없이 넣었습니다. 이동 시간은 임시 20분입니다.', 'Saved without a map pin. Travel time is a temporary 20 minutes.'],
+    ok: ['일정을 고치고 이동 시간·예약 항목을 다시 계산했습니다.', 'Updated. Travel times and booking items were recalculated.'],
+    meal: ['식사 장소를 바꿨습니다. 이동 시간과 예약 항목을 다시 계산했습니다.', 'Meal updated. Travel times and bookings were recalculated.'],
+    budget: ['예산에 맞게 숙소 등급이나 유료 일정을 줄였습니다.', 'Lowered the stay tier or dropped paid stops to fit the budget.'],
+    relax: ['각 날짜에서 선택 일정을 하나 빼 여유를 만들었습니다.', 'Removed one optional stop from the fuller days.'],
+    booked: ['예약이 완료된 일정은 삭제하지 않았습니다.', 'A completed booking was left in place.']
+  };
+  const pair = map[code] || map.ok;
+  return tf(pair[0], pair[1]);
+}
+function expenseSum(trip, cur) {
+  return (trip.expenses || []).reduce((s, e) => s + convert(Number(e.amount) || 0, e.cur, cur), 0);
+}
+function settlement(trip) {
+  const cur = trip.budgetCur;
+  const total = expenseSum(trip, cur);
+  const party = Math.max(1, trip.party || 1);
+  const share = total / party;
+  const paidBy = new Map();
+  (trip.expenses || []).forEach((e) => {
+    const name = (e.payer || db.profile && db.profile.name || '나').trim() || '나';
+    paidBy.set(name, (paidBy.get(name) || 0) + convert(Number(e.amount) || 0, e.cur, cur));
+  });
+  let names = Array.from(paidBy.keys());
+  if (!names.length) names = [db.profile && db.profile.name || (en() ? 'Me' : '나')];
+  let n = 1;
+  while (names.length < party) {
+    names.push(tf('동행 ' + n, 'Companion ' + n));
+    n += 1;
+  }
+  if (names.length > party) names = names.slice(0, party);
+  const rows = names.map((name) => {
+    const paid = paidBy.get(name) || 0;
+    return { name, paid, balance: paid - share };
+  });
+  const creditors = rows.filter((r) => r.balance > 1).map((r) => Object.assign({}, r)).sort((a, b) => b.balance - a.balance);
+  const debtors = rows.filter((r) => r.balance < -1).map((r) => Object.assign({}, r)).sort((a, b) => a.balance - b.balance);
+  const transfers = [];
+  debtors.forEach((d) => {
+    let need = -d.balance;
+    creditors.forEach((c) => {
+      if (need <= 1 || c.balance <= 1) return;
+      const pay = Math.min(need, c.balance);
+      transfers.push({ from: d.name, to: c.name, amount: pay });
+      c.balance -= pay;
+      need -= pay;
+    });
+  });
+  return { cur, total, share, rows, transfers, party };
+}
+function ensureBookingExpense(trip, b) {
+  if (b.paid == null || b.paid === '' || Number(b.paid) <= 0) return;
+  let e = trip.expenses.find((x) => x.bookingId === b.id);
+  if (!e) {
+    e = { id: uid(), bookingId: b.id, method: 'card', at: new Date().toISOString(), payer: (db.profile && db.profile.name) || '나' };
+    trip.expenses.push(e);
+  }
+  const cat = { flight: 'transport', stay: 'stay', ticket: 'activity', tour: 'activity', rental: 'transport', esim: 'other' }[b.kind] || 'other';
+  e.amount = Number(b.paid) || 0;
+  e.cur = b.paidCur || trip.budgetCur;
+  e.category = cat;
+  e.memo = [en() ? b.titleEn : b.titleKo, b.confirmation].filter(Boolean).join(' · ');
+}
+function applyBookingToItem(trip, b) {
+  if (b.kind === 'stay') trip.stayAddress = b.address || trip.stayAddress;
+  if (!b.itemId) return;
+  let found = null;
+  eachItem(trip, (it, d) => { if (it.id === b.itemId) found = { it, d }; });
+  if (!found) return;
+  found.it.address = b.address || found.it.address;
+  found.it.confirmation = b.confirmation || '';
+  found.it.memo = b.memo || '';
+  if (b.bookedTime) {
+    const mins = parseHM(b.bookedTime);
+    if (mins != null) { found.it.startMin = mins; found.it.pinned = true; }
+  }
+  rechainTrip(trip);
+}
+function clockOf(trip) {
+  const today = isoDate(new Date());
+  if (ui.sim && ui.sim.on) return { date: ui.sim.date || trip.start, min: ui.sim.min ?? 15 * 60, preview: true };
+  if (today >= trip.start && today <= trip.end) {
+    const n = new Date();
+    return { date: today, min: n.getHours() * 60 + n.getMinutes(), preview: false };
+  }
+  return { date: trip.start, min: 15 * 60, preview: true };
+}
+function scanDay(items, now) {
+  let current = null;
+  let next = null;
+  items.forEach((it) => {
+    const end = it.startMin + it.minutes;
+    if (now >= it.startMin && now < end) current = it;
+    if (now < it.startMin && !next) next = it;
+  });
+  let transitFrom = null;
+  if (!current) {
+    const past = items.filter((it) => it.startMin + it.minutes <= now);
+    if (past.length) transitFrom = past[past.length - 1];
+  }
+  return { current, next, transitFrom };
+}
+function mapsDir(a, b, mode) {
+  const tm = mode === 'walk' ? 'walking' : mode === 'rental' ? 'driving' : 'transit';
+  if (a && a.lat != null && b && b.lat != null) {
+    return 'https://www.google.com/maps/dir/?api=1&origin=' + a.lat + ',' + a.lng + '&destination=' + b.lat + ',' + b.lng + '&travelmode=' + tm;
+  }
+  const dest = encodeURIComponent(itemName(b) || '');
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=' + tm;
+}
+function mapsSearch(item, cityName) {
+  const q = encodeURIComponent(itemName(item) + ' ' + (cityName || ''));
+  return 'https://www.google.com/maps/search/?api=1&query=' + q;
+}
+function currentTrip() { return db.trips.find((t) => t.id === ui.tripId) || null; }
+function sessionOn() { try { return sessionStorage.getItem(SKEY) === '1'; } catch (err) { return true; } }
+function sessionSet(on) { try { if (on) sessionStorage.setItem(SKEY, '1'); else sessionStorage.removeItem(SKEY); } catch (err) {} }
+function gate() {
+  if (!db.profile) return 'signup';
+  if (!sessionOn()) return 'login';
+  return '';
+}
+function icon(name) {
+  const p = {
+    plan: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    map: '<path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/>',
+    today: '<circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/>',
+    book: '<path d="M4 7h16v12H4z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    money: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.2"/>',
+    safe: '<path d="M12 3l8 3v6c0 5-3.4 7.4-8 9-4.6-1.6-8-4-8-9V6l8-3z"/>'
+  };
+  return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (p[name] || '') + '</svg>';
+}
+function warnText(code) {
+  return {
+    hours: tf('추정 영업시간을 넘깁니다. 시간을 옮기거나 다른 날로 옮기세요.', 'This runs past the estimated closing time.'),
+    unverified: tf('목록에 없는 장소라 좌표가 없습니다. 이동 시간은 임시값입니다.', 'No coordinates for this place. Travel time is a placeholder.'),
+    booked: tf('예약 시각이라 자동으로 밀지 않았습니다. 예약처에 변경이 필요한지 확인하세요.', 'This booked time was not moved. Check with the provider if it must change.'),
+    overlap: tf('앞 일정과 시간이 겹칩니다.', 'This overlaps the previous stop.')
+  }[code] || '';
+}
+function project(points) {
+  const real = points.filter((p) => p.lat != null);
+  const lats = real.map((p) => p.lat);
+  const lngs = real.map((p) => p.lng);
+  let minLa = Math.min.apply(null, lats), maxLa = Math.max.apply(null, lats);
+  let minLn = Math.min.apply(null, lngs), maxLn = Math.max.apply(null, lngs);
+  const padLa = Math.max(0.008, (maxLa - minLa) * 0.28 || 0.02);
+  const padLn = Math.max(0.008, (maxLn - minLn) * 0.28 || 0.02);
+  minLa -= padLa; maxLa += padLa; minLn -= padLn; maxLn += padLn;
+  const W = 1000, H = 640;
+  return points.map((p) => {
+    if (p.lat == null) return Object.assign({ x: null, y: null }, p);
+    return Object.assign({}, p, {
+      x: ((p.lng - minLn) / (maxLn - minLn)) * (W - 120) + 60,
+      y: (1 - (p.lat - minLa) / (maxLa - minLa)) * (H - 120) + 60
+    });
+  });
+}
+function mapSvg(points, highlightId) {
+  const real = points.filter((p) => p.lat != null);
+  if (!real.length) return '<p class="tiny">' + esc(tf('표시할 좌표가 없습니다.', 'No coordinates to draw.')) + '</p>';
+  const proj = project(points);
+  let lines = '';
+  let seg = [];
+  function flush() {
+    if (seg.length >= 2) lines += '<polyline points="' + seg.join(' ') + '" fill="none" stroke="#243044" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+    seg = [];
+  }
+  proj.forEach((p) => {
+    if (p.x == null) flush();
+    else seg.push(p.x.toFixed(1) + ',' + p.y.toFixed(1));
+  });
+  flush();
+  let grid = '';
+  for (let x = 80; x < 1000; x += 80) grid += '<line x1="' + x + '" y1="28" x2="' + x + '" y2="612" stroke="#efe6d6"/>';
+  for (let y = 80; y < 640; y += 80) grid += '<line x1="28" y1="' + y + '" x2="972" y2="' + y + '" stroke="#efe6d6"/>';
+  const dots = proj.filter((p) => p.x != null).map((p) => {
+    const on = p.id && p.id === highlightId;
+    const fill = p.kind === 'stay' ? '#8d6b32' : catColor(p.cat);
+    const r = on ? 20 : 16;
+    return '<g><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (r + 4) + '" fill="#fffdf8"/><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="' + (on ? '#d24b2e' : '#fff') + '" stroke-width="' + (on ? 5 : 2) + '"/><text x="' + p.x.toFixed(1) + '" y="' + (p.y + 5).toFixed(1) + '" text-anchor="middle" font-size="14" font-family="Segoe UI, sans-serif" fill="#fff" font-weight="700">' + esc(p.n) + '</text></g>';
+  }).join('');
+  return '<svg viewBox="0 0 1000 640" role="img" aria-label="' + esc(tf('일정 동선', 'Itinerary map')) + '"><rect width="1000" height="640" fill="#e7f0ea"/><rect x="20" y="20" width="960" height="600" rx="24" fill="#f7f3ea"/>' + grid + lines + dots + '</svg>';
+}
+function pointsFor(trip, dayIndex) {
+  const days = dayIndex === 'all' ? trip.days : [trip.days[dayIndex]].filter(Boolean);
+  const pts = [];
+  days.forEach((day) => {
+    if (trip.anchor && trip.anchor.lat != null && !day.items.some((it) => it.cat === 'hotel')) {
+      pts.push({ id: 'stay-' + day.date, ko: trip.anchor.ko, en: trip.anchor.en, lat: trip.anchor.lat, lng: trip.anchor.lng, cat: 'hotel', n: en() ? 'H' : '숙', kind: 'stay' });
+    }
+    day.items.forEach((it, idx) => {
+      pts.push({ id: it.id, ko: it.ko, en: it.en, lat: it.lat, lng: it.lng, cat: it.cat, n: String(idx + 1), kind: 'stop' });
+    });
+  });
+  return pts;
+}
+
+function field(label, html) {
+  return '<label class="field">' + esc(label) + html + '</label>';
+}
+function countryOptions(selected) {
+  return COUNTRIES.map((c) => '<option value="' + c[0] + '"' + (c[0] === selected ? ' selected' : '') + '>' + esc(en() ? c[2] : c[1]) + '</option>').join('');
+}
+function currencyOptions(selected) {
+  return CURRENCIES.map((c) => '<option value="' + c + '"' + (c === selected ? ' selected' : '') + '>' + c + '</option>').join('');
+}
+function defaults() {
+  const s = new Date(); s.setDate(s.getDate() + 14);
+  const e = new Date(); e.setDate(e.getDate() + 17);
+  return {
+    start: isoDate(s), end: isoDate(e), originCountry: (db.profile && db.profile.country) || 'KR',
+    originAirport: DEFAULT_AIRPORT[(db.profile && db.profile.country) || 'KR'] || 'ICN',
+    destination: '', party: 2, age: '30', budget: 3000000, budgetCur: (db.profile && db.profile.currency) || 'KRW',
+    purposes: ['sight'], transport: 'transit'
+  };
+}
+function exampleDraft() {
+  const d = defaults();
+  d.destination = en() ? 'Los Angeles' : '로스앤젤레스';
+  d.originCountry = 'KR'; d.originAirport = 'ICN';
+  d.party = 2; d.age = '30'; d.budget = 5000000; d.budgetCur = 'KRW';
+  d.purposes = ['sight', 'food']; d.transport = 'transit';
+  return d;
+}
+
+function render() {
+  const root = document.getElementById('app');
+  if (!root) return;
+  document.documentElement.lang = en() ? 'en' : 'ko';
+  const g = gate();
+  if (g === 'signup') root.innerHTML = signupHtml();
+  else if (g === 'login') root.innerHTML = loginHtml();
+  else root.innerHTML = shellHtml();
+  const wall = document.getElementById('wall');
+  if (wall) wall.textContent = new Date().toLocaleTimeString(en() ? 'en-US' : 'ko-KR', { hour: 'numeric', minute: '2-digit' });
+}
+function signupHtml() {
+  return '<main class="frame" style="display:block"><div class="hero"><p class="pill">ONGIL</p><h1 class="page">온길</h1><p class="muted" style="margin-top:8px;max-width:520px">' + esc(tf('여행 전 일정, 여행 중 다음 장소, 여행 후 정산을 이 브라우저 안에서 잇습니다.', 'Plan before a trip, follow the next stop during it, and settle costs afterward — in this browser.')) + '</p></div><form class="card stack" data-form="signup" style="max-width:520px"><h2>' + esc(tf('이 기기에 프로필 만들기', 'Create a profile on this device')) + '</h2><p class="tiny">' + esc(tf('서버 계정이 없습니다. 이름과 4자리 핀은 이 브라우저에만 저장되는 짧은 잠금입니다.', 'There is no account server. The name and 4-digit PIN are only a local lock in this browser.')) + '</p>' +
+    field(tf('이름', 'Name'), '<input name="name" required maxlength="40" autocomplete="nickname">') +
+    field(tf('핀 4자리', '4-digit PIN'), '<input name="pin" required inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off">') +
+    '<div class="grid2">' + field(tf('기본 통화', 'Home currency'), '<select name="currency">' + currencyOptions('KRW') + '</select>') +
+    field(tf('거주 국가', 'Home country'), '<select name="country">' + countryOptions('KR') + '</select>') + '</div>' +
+    '<button class="btn primary" type="submit">' + esc(tf('시작', 'Start')) + '</button></form></main>';
+}
+function loginHtml() {
+  const name = db.profile ? db.profile.name : '';
+  return '<main class="frame" style="display:block"><div class="hero"><h1 class="page">온길</h1><p class="muted">' + esc(name) + '</p></div><form class="card stack" data-form="login" style="max-width:420px"><h2>' + esc(tf('잠금 해제', 'Unlock')) + '</h2>' +
+    (ui.loginError ? '<div class="err">' + esc(ui.loginError) + '</div>' : '') +
+    field(tf('핀', 'PIN'), '<input name="pin" required inputmode="numeric" maxlength="4" autocomplete="off">') +
+    '<button class="btn primary" type="submit">' + esc(tf('들어가기', 'Enter')) + '</button>' +
+    '<button class="btn ghost" type="button" data-act="export">' + esc(tf('데이터 내보내기', 'Export data')) + '</button>' +
+    '<button class="btn ghost" type="button" data-act="reset-all">' + esc(tf('이 브라우저의 온길 데이터 지우기', 'Erase Ongil data in this browser')) + '</button></form></main>';
+}
+function shellHtml() {
+  const trip = currentTrip();
+  const title = trip ? itemName({ ko: trip.titleKo, en: trip.titleEn }) : '온길';
+  const sub = trip ? (fmtDate(trip.start) + ' – ' + fmtDate(trip.end) + ' · ' + phaseLabel(phase(trip))) : tf('이 브라우저에 저장됩니다', 'Saved in this browser');
+  const tabs = [
+    ['plan', 'plan', tf('일정', 'Plan')],
+    ['map', 'map', tf('지도', 'Map')],
+    ['today', 'today', tf('오늘', 'Today')],
+    ['book', 'book', tf('예약', 'Book')],
+    ['money', 'money', tf('경비', 'Costs')]
+  ];
+  const nav = tabs.map(([id, ic, label]) => '<button class="navb' + (trip && ui.tab === id ? ' on' : '') + '" data-act="tab" data-tab="' + id + '">' + icon(ic) + esc(label) + '</button>').join('');
+  let body;
+  if (!trip && ui.screen === 'new') body = newTripHtml();
+  else if (!trip) body = homeHtml();
+  else if (ui.tab === 'safe') body = safeHtml(trip);
+  else if (ui.tab === 'plan') body = planHtml(trip);
+  else if (ui.tab === 'map') body = mapHtml(trip);
+  else if (ui.tab === 'today') body = todayHtml(trip);
+  else if (ui.tab === 'book') body = bookHtml(trip);
+  else body = moneyHtml(trip);
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  return '<header class="top"><div class="grow"><button class="brand" data-act="home" style="border:0;background:transparent;padding:0">온길</button><div class="sub">' + esc(sub) + (offline ? ' · ' + esc(tf('오프라인', 'Offline')) : '') + '</div></div><div class="actions noprint"><button class="btn small ghost" data-act="lang">' + (en() ? 'KO' : 'EN') + '</button>' +
+    (trip ? '<button class="btn small" data-act="tab" data-tab="safe">' + esc(tf('안전', 'Safety')) + '</button>' : '') + '</div></header><div class="frame"><nav class="side">' + (trip ? nav : '') + '</nav><main>' +
+    (memoryOnly || ui.saveError ? '<div class="err">' + esc(tf('저장 공간이 부족하거나 저장이 막혀 있습니다. 사진을 지우거나 데이터를 내보내세요.', 'Storage is full or blocked. Remove photos or export your data.')) + '</div>' : '') +
+    body + '</main></div>' + (trip ? '<nav class="bottom">' + nav + '</nav>' : '') +
+    (ui.notice ? '<div class="toast" id="toast">' + esc(ui.notice) + '</div>' : '') +
+    sheetHtml(trip);
+}
+function homeHtml() {
+  const trips = db.trips.slice().sort((a, b) => {
+    const rank = { during: 0, before: 1, after: 2 };
+    return rank[phase(a)] - rank[phase(b)] || a.start.localeCompare(b.start);
+  });
+  const cards = trips.length ? trips.map((t) => {
+    const est = breakdown(t).total;
+    const spent = expenseSum(t, t.budgetCur);
+    return '<article class="card stack"><div class="between"><div><div class="row"><span class="pill ' + phase(t) + '">' + esc(phaseLabel(phase(t))) + '</span><span class="tiny">' + esc(t.originAirport) + '</span></div><h2 style="margin-top:6px">' + esc(itemName({ ko: t.titleKo, en: t.titleEn })) + '</h2><p class="tiny">' + esc(fmtDate(t.start) + ' – ' + fmtDate(t.end)) + ' · ' + esc(String(t.party) + tf('명', ' people')) + '</p></div><button class="btn small" data-act="open" data-id="' + esc(t.id) + '">' + esc(tf('열기', 'Open')) + '</button></div><p class="small">' + esc(tf('예상 ', 'Estimate ') + money(est, t.budgetCur) + ' / ' + tf('예산 ', 'Budget ') + money(t.budget, t.budgetCur)) + '</p>' + (spent ? '<p class="tiny">' + esc(tf('기록한 지출 ', 'Recorded ') + money(spent, t.budgetCur)) + '</p>' : '') + '<div class="row noprint"><button class="btn small ghost" data-act="delete-trip" data-id="' + esc(t.id) + '">' + esc(tf('삭제', 'Delete')) + '</button></div></article>';
+  }).join('') : '<div class="card"><h2>' + esc(tf('아직 여행이 없습니다', 'No trips yet')) + '</h2><p class="small muted" style="margin-top:6px">' + esc(tf('날짜와 도시, 예산, 이동 수단을 넣으면 날짜별 일정과 예약 목록을 만듭니다.', 'Add dates, a city, a budget, and how you will get around. Ongil builds a day-by-day plan and a booking list.')) + '</p></div>';
+  return '<div class="stack"><div class="between"><div><h1 class="page">' + esc(tf('여행', 'Trips')) + '</h1><p class="tiny">' + esc((db.profile && db.profile.name) || '') + ' · ' + esc(tf('인터넷 없이도 저장된 일정을 볼 수 있습니다.', 'Saved trips stay readable without a connection.')) + '</p></div></div><div class="row noprint"><button class="btn primary" data-act="new">' + esc(tf('새 여행', 'New trip')) + '</button><button class="btn" data-act="sample">' + esc(tf('로스앤젤레스 예시', 'Los Angeles sample')) + '</button></div>' + cards +
+    '<div class="card stack noprint"><h2>' + esc(tf('백업', 'Backup')) + '</h2><p class="tiny">' + esc(tf('다른 기기로 옮길 때는 JSON 파일을 내보내 두세요. 서버로 올라가지 않습니다.', 'Export a JSON file if you switch devices. Nothing is uploaded.')) + '</p><div class="row"><button class="btn small" data-act="export">' + esc(tf('내보내기', 'Export')) + '</button><label class="btn small" style="display:inline-flex;align-items:center">' + esc(tf('가져오기', 'Import')) + '<input type="file" accept="application/json" data-import="1" hidden></label><button class="btn small ghost" data-act="logout">' + esc(tf('잠그기', 'Lock')) + '</button></div></div></div>';
+}
+function newTripHtml() {
+  const d = ui.draft || defaults();
+  const purposes = [['relax', '휴양', 'Rest'], ['sight', '관광', 'Sightseeing'], ['shop', '쇼핑', 'Shopping'], ['food', '맛집', 'Food'], ['family', '가족여행', 'Family']];
+  return '<form class="stack" data-form="create"><div class="row"><button class="btn small ghost" type="button" data-act="home">' + esc(tf('뒤로', 'Back')) + '</button><h1 class="page">' + esc(tf('여행 만들기', 'New trip')) + '</h1></div>' +
+    (ui.formError ? '<div class="err">' + esc(ui.formError) + '</div>' : '') +
+    '<div class="card stack"><div class="grid2">' +
+    field(tf('시작일', 'Start'), '<input type="date" name="start" required value="' + esc(d.start) + '">') +
+    field(tf('종료일', 'End'), '<input type="date" name="end" required value="' + esc(d.end) + '">') +
+    field(tf('출발 국가', 'Origin country'), '<select name="originCountry">' + countryOptions(d.originCountry) + '</select>') +
+    field(tf('출발 공항 코드', 'Origin airport code'), '<input name="originAirport" required maxlength="4" value="' + esc(d.originAirport) + '" autocapitalize="characters">') +
+    '</div>' + field(tf('여행 도시', 'City'), '<input name="destination" required list="city-list" value="' + esc(d.destination) + '" placeholder="' + esc(tf('예: 로스앤젤레스, 도쿄, 파리', 'e.g. Los Angeles, Tokyo, Paris')) + '"><datalist id="city-list">' + CITIES.map((c) => '<option value="' + esc(en() ? c.en : c.ko) + '"></option>').join('') + '</datalist>') +
+    '<div class="grid2">' + field(tf('인원', 'Party'), '<input type="number" name="party" min="1" max="12" value="' + esc(d.party) + '">') +
+    field(tf('연령대', 'Age mix'), '<select name="age"><option value="kids"' + (d.age === 'kids' ? ' selected' : '') + '>' + esc(tf('어린이 포함', 'With children')) + '</option><option value="20"' + (d.age === '20' ? ' selected' : '') + '>' + esc(tf('20대', '20s')) + '</option><option value="30"' + (d.age === '30' ? ' selected' : '') + '>' + esc(tf('30–40대', '30s–40s')) + '</option><option value="50"' + (d.age === '50' ? ' selected' : '') + '>' + esc(tf('50대 이상', '50s and older')) + '</option></select>') +
+    field(tf('총예산', 'Total budget'), '<input type="number" name="budget" min="1" step="1" required value="' + esc(d.budget) + '">') +
+    field(tf('예산 통화', 'Budget currency'), '<select name="budgetCur">' + currencyOptions(d.budgetCur) + '</select>') + '</div>' +
+    '<div class="field"><span>' + esc(tf('목적', 'Purpose')) + '</span><div class="checks">' + purposes.map((p) => '<label class="check"><input type="checkbox" name="purpose" value="' + p[0] + '"' + (d.purposes.includes(p[0]) ? ' checked' : '') + '>' + esc(en() ? p[2] : p[1]) + '</label>').join('') + '</div></div>' +
+    '<div class="field"><span>' + esc(tf('이동 수단', 'Getting around')) + '</span><div class="checks">' +
+    ['transit', 'walk', 'rental'].map((m) => '<label class="check"><input type="radio" name="transport" value="' + m + '"' + (d.transport === m ? ' checked' : '') + '>' + esc(modeLabel(m)) + '</label>').join('') + '</div></div></div>' +
+    '<div class="row noprint"><button class="btn primary" type="submit">' + esc(tf('일정 만들기', 'Build the plan')) + '</button><button class="btn" type="button" data-act="fill-example">' + esc(tf('LA 예시 값', 'Fill LA example')) + '</button></div>' +
+    '<p class="tiny">' + esc(tf('일정은 이 파일에 들어 있는 도시 장소, 추정 영업시간, 거리 기반 이동 시간으로 만듭니다. 실시간 교통이나 빈 객실을 조회하지 않습니다.', 'Plans use places, estimated hours, and distance-based travel times stored in this file. They do not check live traffic or room availability.')) + '</p></form>';
+}
+function planHtml(trip) {
+  const city = cityById(trip.cityId);
+  const b = breakdown(trip);
+  const ratio = trip.budget > 0 ? Math.min(100, Math.round(b.total / trip.budget * 100)) : 0;
+  const over = b.total > trip.budget;
+  if (ui.day >= trip.days.length) ui.day = 0;
+  const day = trip.days[ui.day];
+  const chips = trip.days.map((d, i) => '<button type="button" class="chip' + (i === ui.day ? ' on' : '') + '" data-act="day" data-day="' + i + '">' + esc(tf((i + 1) + '일차', 'Day ' + (i + 1))) + ' ' + esc(fmtDate(d.date)) + '</button>').join('');
+  const items = day && day.items.length ? day.items.map((it, idx) => itemCard(trip, ui.day, it, idx)).join('') : '<div class="card"><p>' + esc(city ? tf('이 날짜에 일정이 없습니다. 장소를 추가하세요.', 'This day is empty. Add a stop.') : tf('이 도시는 내장 장소 데이터가 없습니다. 일정은 직접 추가하고, 항공·숙소 예약 항목은 만들어 두었습니다.', 'This city is not in the built-in catalog. Add stops yourself. Flight and stay booking items were still created.')) + '</p></div>';
+  const end = day && day.items.length ? day.items[day.items.length - 1].startMin + day.items[day.items.length - 1].minutes : 0;
+  return '<div class="stack"><div class="between"><div><h1 class="page">' + esc(itemName({ ko: trip.titleKo, en: trip.titleEn })) + '</h1><p class="tiny">' + esc(modeLabel(trip.transport) + ' · ' + trip.party + tf('명', ' people') + ' · ' + money(trip.budget, trip.budgetCur)) + '</p></div><span class="pill ' + phase(trip) + '">' + esc(phaseLabel(phase(trip))) + '</span></div>' +
+    '<div class="card stack"><div class="between"><strong>' + esc(tf('예상 ', 'Estimate ') + money(b.total, b.cur)) + '</strong><span class="tiny">' + esc(tf('예산 ', 'Budget ') + money(trip.budget, b.cur)) + '</span></div><div class="meter' + (over ? ' over' : '') + '"><span style="width:' + ratio + '%"></span></div><p class="tiny">' + esc(b.rows.map((r) => (en() ? r.en : r.ko) + ' ' + money(r.amount, b.cur)).join(' · ')) + (b.flightUnknown ? ' · ' + tf('항공 가격은 검색에서 확인', 'Check airfare in search') : '') + '</p>' +
+    (over ? '<div class="warn">' + esc(tf('예상이 예산을 넘습니다. 유료 일정을 줄이거나 숙소 등급을 낮출 수 있습니다.', 'The estimate is over budget. You can drop paid stops or lower the stay tier.')) + '</div>' : '') +
+    '<div class="row noprint"><button class="btn small" data-act="fit">' + esc(tf('예산에 맞추기', 'Fit budget')) + '</button><button class="btn small" data-act="relax">' + esc(tf('여유롭게', 'Slow down')) + '</button>' +
+    (trip.confirmedAt ? '<span class="pill">' + esc(tf('확정됨', 'Confirmed')) + '</span>' : '<button class="btn small primary" data-act="confirm">' + esc(tf('일정 확정', 'Confirm plan')) + '</button>') +
+    '<button class="btn small ghost" data-act="print">' + esc(tf('인쇄', 'Print')) + '</button></div></div>' +
+    '<form class="card stack noprint" data-form="nl"><label class="field">' + esc(tf('말로 고치기', 'Edit in a sentence')) + '<input name="q" placeholder="' + esc(tf('점심 식사 장소를 판다 익스프레스로 변경', 'change lunch to Panda Express')) + '"></label><button class="btn" type="submit">' + esc(tf('적용', 'Apply')) + '</button></form>' +
+    '<div class="chips">' + chips + '</div>' +
+    (end > 22 * 60 + 30 ? '<div class="warn">' + esc(tf('이 날은 22:30을 넘깁니다.', 'This day runs past 10:30 PM.')) + '</div>' : '') +
+    items +
+    '<div class="row noprint"><button class="btn" data-act="add" data-day="' + ui.day + '">' + esc(tf('장소 추가', 'Add a stop')) + '</button><label class="field" style="min-width:180px">' + esc(tf('이동 수단 다시 계산', 'Recalculate by mode')) + '<select data-bind="transport">' + ['transit', 'walk', 'rental'].map((m) => '<option value="' + m + '"' + (trip.transport === m ? ' selected' : '') + '>' + esc(modeLabel(m)) + '</option>').join('') + '</select></label></div>' +
+    '<p class="tiny">' + esc(tf('영업시간과 이동 시간은 내장 데이터로 추정합니다. 동선 지도의 선은 장소 사이의 직선 연결이고, 실제 도로는 Google Maps에서 엽니다.', 'Hours and travel times are estimates from built-in data. Map lines connect stops directly. Real roads open in Google Maps.')) + '</p></div>';
+}
+function itemCard(trip, dayIndex, it, idx) {
+  const day = trip.days[dayIndex];
+  const prev = idx > 0 ? day.items[idx - 1] : anchorFor(trip, dayIndex);
+  const depart = it.startMin - (it.travelMin || 0);
+  const gap = idx > 0 ? it.startMin - (day.items[idx - 1].startMin + day.items[idx - 1].minutes) - (it.travelMin || 0) : 0;
+  const cost = it.cost > 0 ? moneyPair(it.cost, trip.costCur) + tf(' / 1인', ' / person') : '';
+  return '<article class="card item"><div><div class="when">' + esc(fmtMin(it.startMin)) + '</div><div class="tiny">' + esc(fmtDur(it.minutes)) + '</div></div><div class="stack" style="gap:6px"><div class="between"><h3><span class="cat" style="background:' + catColor(it.cat) + '"></span>' + esc(itemName(it)) + '</h3><span class="tiny">' + esc(catLabel(it.cat)) + '</span></div>' +
+    (it.noteKo || it.noteEn ? '<p class="tiny">' + esc(en() ? it.noteEn : it.noteKo) + '</p>' : '') +
+    (cost ? '<p class="tiny">' + esc(cost) + (it.book !== 'none' ? ' · ' + esc(it.book === 'tour' ? tf('투어 예약', 'Tour booking') : tf('입장·예약', 'Ticket')) : '') + '</p>' : '') +
+    (it.travelMin ? '<p class="small">' + esc(tf('이전 이동 ', 'Travel ') + fmtDur(it.travelMin) + (it.travelKm != null ? ' · ' + it.travelKm + 'km' : '') + ' · ' + modeLabel(trip.transport)) + '</p><p class="tiny">' + esc((idx === 0 && prev ? tf('숙소 출발 ', 'Leave stay ') : tf('이전 장소 출발 ', 'Leave previous ')) + fmtMin(depart)) + '</p>' : '') +
+    (gap >= 40 ? '<p class="tiny">' + esc(tf('사이 여유 ', 'Free gap ') + fmtDur(gap)) + '</p>' : '') +
+    (it.confirmation ? '<p class="small">' + esc(tf('예약번호 ', 'Confirmation ') + it.confirmation) + (it.address ? ' · ' + esc(it.address) : '') + '</p>' : '') +
+    (it.doneAt ? '<p class="tiny">' + esc(tf('방문 기록 ', 'Visited ') + fmtMin(it.actualMin || it.startMin)) + '</p>' : '') +
+    (it.warn ? '<div class="warn">' + esc(warnText(it.warn)) + '</div>' : '') +
+    '<div class="row noprint"><button class="btn small" data-act="edit" data-day="' + dayIndex + '" data-id="' + esc(it.id) + '">' + esc(tf('편집', 'Edit')) + '</button><button class="btn small" data-act="up" data-day="' + dayIndex + '" data-id="' + esc(it.id) + '"' + (idx === 0 ? ' disabled' : '') + '>↑</button><button class="btn small" data-act="down" data-day="' + dayIndex + '" data-id="' + esc(it.id) + '"' + (idx === day.items.length - 1 ? ' disabled' : '') + '>↓</button>' +
+    (it.lat != null && prev && prev.lat != null ? '<a class="btn small" href="' + esc(mapsDir(prev, it, trip.transport)) + '" target="_blank" rel="noopener">' + esc(tf('길찾기', 'Directions')) + '</a>' : '<a class="btn small" href="' + esc(mapsSearch(it, trip.titleEn)) + '" target="_blank" rel="noopener">' + esc(tf('지도에서 찾기', 'Search map')) + '</a>') +
+    '</div></div></article>';
+}
+function mapHtml(trip) {
+  const chips = '<button type="button" class="chip' + (ui.day === 'all' ? ' on' : '') + '" data-act="day" data-day="all">' + esc(tf('전체', 'All')) + '</button>' + trip.days.map((d, i) => '<button type="button" class="chip' + (ui.day === i ? ' on' : '') + '" data-act="day" data-day="' + i + '">' + esc(fmtDate(d.date)) + '</button>').join('');
+  const dayIndex = ui.day === 'all' ? 'all' : ui.day;
+  const pts = pointsFor(trip, dayIndex);
+  const legend = pts.filter((p) => p.kind === 'stop' || p.kind === 'stay').map((p) => '<span class="tiny"><span class="cat" style="background:' + catColor(p.cat) + '"></span>' + esc(p.n + ' ' + itemName(p)) + '</span>').join(' · ');
+  return '<div class="stack"><h1 class="page">' + esc(tf('동선', 'Route')) + '</h1><div class="chips">' + chips + '</div><div class="mapwrap">' + mapSvg(pts) + '</div><p class="tiny">' + esc(tf('번호는 방문 순서입니다. 선은 도로가 아니라 장소와 장소를 곧장 이은 것입니다. 실시간 교통은 반영하지 않습니다.', 'Numbers follow the visit order. Lines are direct connections, not roads, and they ignore live traffic.')) + '</p><p class="small">' + legend + '</p></div>';
+}
+function todayHtml(trip) {
+  const clock = clockOf(trip);
+  const day = trip.days.find((d) => d.date === clock.date) || trip.days[0];
+  const dayIndex = trip.days.indexOf(day);
+  const scanned = day ? scanDay(day.items, clock.min) : { current: null, next: null, transitFrom: null };
+  const next = scanned.next;
+  const cur = scanned.current;
+  const from = cur || scanned.transitFrom;
+  const city = cityById(trip.cityId);
+  let geoNote = '';
+  if (ui.geo && next && next.lat != null) {
+    const d = km(ui.geo, next);
+    if (d != null) geoNote = tf('다음 장소까지 약 ' + d.toFixed(1) + 'km', 'About ' + d.toFixed(1) + ' km to the next stop');
+    if (d != null && d < 0.35) geoNote = tf('다음 장소와 350m 안입니다. 도착으로 기록할 수 있습니다.', 'You are within 350 m of the next stop. You can mark it visited.');
+  }
+  const rec = next ? next.startMin - (next.travelMin || 0) : null;
+  const remain = next ? next.startMin - clock.min : null;
+  const locLabel = ui.geo ? tf('이 브라우저가 받은 좌표', 'Coordinates from this browser') : tf('위치 권한이 없으면 일정 시각으로만 안내합니다', 'Without location permission, guidance uses the schedule clock');
+  const highlight = next && next.id;
+  return '<div class="stack"><div class="between"><div><h1 class="page">' + esc(tf('오늘', 'Today')) + '</h1><p class="tiny">' + (clock.preview ? esc(tf('미리보기 ', 'Preview ') + fmtMin(clock.min)) : '<span id="wall"></span>') + '</p></div><span class="pill ' + (clock.preview ? 'gold' : 'during') + '">' + esc(clock.preview ? tf('미리보기', 'Preview') : tf('지금', 'Now')) + '</span></div>' +
+    (clock.preview ? '<div class="banner">' + esc(tf('여행 기간 밖이거나 시각을 바꿔 본 화면입니다. 저장 일정은 그대로입니다.', 'This is a preview outside the trip dates, or at a time you picked. Saved plans are unchanged.')) + '</div>' : '') +
+    '<div class="card stack"><p class="tiny">' + esc(fmtDate(clock.date) + ' · ' + locLabel) + '</p><h2>' + esc(cur ? (scanned.current ? tf('진행 중', 'In progress') : '') : (scanned.transitFrom ? tf('이동 중', 'Between stops') : tf('첫 일정 전', 'Before the first stop'))) + '</h2>' +
+    (cur ? '<p class="small"><b>' + esc(itemName(cur)) + '</b></p>' : '') +
+    (from && from !== next ? '<p class="tiny">' + esc(tf('기준 위치 ', 'Reference ') + itemName(from)) + '</p>' : '') +
+    '</div>' +
+    (next ? '<div class="card stack" style="border-color:#0f6a4e"><p class="pill">' + esc(tf('다음', 'Next')) + '</p><h2>' + esc(itemName(next)) + '</h2><div class="kpis"><div class="kpi"><span class="tiny">' + esc(tf('이동', 'Travel')) + '</span><b>' + esc(fmtDur(next.travelMin || 0)) + '</b></div><div class="kpi"><span class="tiny">' + esc(tf('추천 출발', 'Leave by')) + '</span><b>' + esc(fmtMin(rec)) + '</b></div><div class="kpi"><span class="tiny">' + esc(tf('일정까지', 'Until start')) + '</span><b>' + esc(remain < 0 ? tf(fmtDur(-remain) + ' 지남', fmtDur(-remain) + ' overdue') : fmtDur(remain)) + '</b></div><div class="kpi"><span class="tiny">' + esc(tf('시작', 'Starts')) + '</span><b>' + esc(fmtMin(next.startMin)) + '</b></div></div>' +
+      (geoNote ? '<p class="small">' + esc(geoNote) + '</p>' : '') +
+      '<div class="row"><a class="btn primary" href="' + esc(mapsDir(from || trip.anchor, next, trip.transport)) + '" target="_blank" rel="noopener">' + esc(tf('Google Maps 길찾기', 'Google Maps directions')) + '</a><button class="btn" data-act="arrive" data-id="' + esc(next.id) + '" data-day="' + dayIndex + '">' + esc(tf('도착 기록', 'Mark arrived')) + '</button><button class="btn" data-act="delay" data-day="' + dayIndex + '" data-id="' + esc((cur || scanned.transitFrom || next).id) + '">' + esc(tf('체류가 늘었어요', 'We stayed longer')) + '</button></div></div>' : '<div class="card"><h2>' + esc(tf('이 날짜의 남은 일정이 없습니다', 'No upcoming stops on this date')) + '</h2></div>') +
+    '<div class="mapwrap">' + mapSvg(pointsFor(trip, dayIndex), highlight) + '</div>' +
+    '<details class="card noprint"><summary>' + esc(tf('다른 시각으로 보기 · 위치', 'Preview another time · location')) + '</summary><div class="stack" style="margin-top:10px"><label class="field">' + esc(tf('날짜', 'Date')) + '<select data-sim="date">' + trip.days.map((d) => '<option value="' + d.date + '"' + (d.date === clock.date ? ' selected' : '') + '>' + esc(fmtDate(d.date)) + '</option>').join('') + '</select></label><label class="field">' + esc(tf('시각', 'Time')) + '<input type="time" data-sim="time" value="' + esc(fmtHM(clock.min)) + '"></label><button class="btn small" data-act="geo">' + esc(tf('현재 위치 확인', 'Use current location')) + '</button>' + (ui.geoError ? '<p class="tiny">' + esc(ui.geoError) + '</p>' : '') + '<p class="tiny">' + esc(tf('파일로 연 페이지는 위치 권한이 막힐 수 있습니다. 백그라운드 추적은 하지 않습니다. 도착은 버튼으로 기록합니다.', 'Opened as a file, the page may not get location permission. It does not track in the background. Arrival is recorded with the button.')) + '</p><button class="btn small ghost" data-act="sim-off">' + esc(tf('실제 시각', 'Use real time')) + '</button></div></details>' +
+    '<div class="stack">' + (day ? day.items.map((it, idx) => itemCard(trip, dayIndex, it, idx)).join('') : '') + '</div>' +
+    (city ? '<p class="tiny">' + esc(city.sos[en() ? 'en' : 'ko']) + '</p>' : '') + '</div>';
+}
+function bookHtml(trip) {
+  const cards = (trip.bookings || []).map((b) => {
+    const done = b.status === 'done';
+    return '<article class="card stack"><div class="between"><div><span class="pill ' + (done ? '' : 'gold') + '">' + esc(done ? tf('완료', 'Done') : tf('필요', 'Needed')) + '</span><h2 style="margin-top:6px">' + esc(en() ? b.titleEn : b.titleKo) + '</h2></div><span class="tiny">' + esc(b.price ? money(b.price, b.priceCur) : tf('가격은 검색에서', 'Price in search')) + '</span></div><p class="small">' + esc(en() ? b.reasonEn : b.reasonKo) + '</p><p class="tiny">' + esc((en() ? b.whenEn : b.whenKo) + ' · ' + (en() ? b.productEn : b.productKo)) + '</p>' +
+      (done ? '<p class="small">' + esc([b.bookedDate, b.bookedTime, b.address, b.confirmation, b.paid ? moneyPair(b.paid, b.paidCur) : '', b.memo].filter(Boolean).join(' · ')) + '</p><p class="tiny">' + esc(tf('결제 금액은 경비에 반영됩니다.', 'The amount is included in costs.')) + '</p>' : '') +
+      '<div class="row noprint"><a class="btn primary small" href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.partner || tf('예약 페이지', 'Booking page')) + '</a>' +
+      (b.url2 ? '<a class="btn small" href="' + esc(b.url2) + '" target="_blank" rel="noopener">' + esc(b.partner2) + '</a>' : '') +
+      '<button class="btn small" data-act="book" data-id="' + esc(b.id) + '">' + esc(done ? tf('기록 수정', 'Edit record') : tf('예약 완료 기록', 'Mark booked')) + '</button></div></article>';
+  }).join('');
+  return '<div class="stack"><h1 class="page">' + esc(tf('예약', 'Bookings')) + '</h1><div class="banner">' + esc(tf('버튼은 제휴·검색 페이지로 이동합니다. 외부 사이트의 예약 완료를 자동으로 받아오지는 못합니다. 돌아온 뒤 확인 번호와 금액을 적으면 일정과 경비에 반영됩니다.', 'Buttons open a partner or search page. This file cannot see whether you finished booking there. When you return, record the confirmation and amount. That updates the plan and costs.')) + '</div>' + (cards || '<div class="card">' + esc(tf('추출된 예약이 없습니다.', 'No booking items.')) + '</div>') + '</div>';
+}
+function moneyHtml(trip) {
+  const spent = expenseSum(trip, trip.budgetCur);
+  const ratio = trip.budget > 0 ? Math.min(100, Math.round(spent / trip.budget * 100)) : 0;
+  const cats = ['food', 'transport', 'stay', 'shop', 'activity', 'other'];
+  const catName = { food: tf('식비', 'Food'), transport: tf('교통', 'Transport'), stay: tf('숙박', 'Stay'), shop: tf('쇼핑', 'Shopping'), activity: tf('관광', 'Activities'), other: tf('기타', 'Other') };
+  const byCat = {};
+  cats.forEach((c) => { byCat[c] = 0; });
+  (trip.expenses || []).forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + convert(Number(e.amount) || 0, e.cur, trip.budgetCur); });
+  const max = Math.max(1, ...Object.values(byCat));
+  const rows = (trip.expenses || []).slice().reverse().map((e) => '<tr><td>' + esc(catName[e.category] || e.category) + '<div class="tiny">' + esc((e.payer || '') + ' · ' + (e.memo || '') + ' · ' + (e.method === 'cash' ? tf('현금', 'Cash') : tf('카드', 'Card'))) + '</div></td><td style="text-align:right">' + esc(moneyPair(e.amount, e.cur)) + '<div class="noprint"><button class="btn small ghost" data-act="del-exp" data-id="' + esc(e.id) + '">' + esc(tf('삭제', 'Delete')) + '</button></div></td></tr>').join('');
+  const setl = settlement(trip);
+  const photoDay = trip.days[ui.day] ? trip.days[ui.day].date : trip.start;
+  return '<div class="stack"><h1 class="page">' + esc(tf('경비', 'Costs')) + '</h1><div class="card stack"><div class="between"><strong>' + esc(money(spent, trip.budgetCur)) + '</strong><span class="tiny">' + esc(tf('예산 ', 'Budget ') + money(trip.budget, trip.budgetCur)) + '</span></div><div class="meter' + (spent > trip.budget ? ' over' : '') + '"><span style="width:' + ratio + '%"></span></div><p class="tiny">' + esc(RATE_NOTE_KO && en() ? RATE_NOTE_EN : RATE_NOTE_KO) + '</p><div class="barlist">' + cats.map((c) => byCat[c] ? '<div><div class="between tiny"><span>' + esc(catName[c]) + '</span><span>' + esc(money(byCat[c], trip.budgetCur)) + '</span></div><i style="width:' + Math.round(byCat[c] / max * 100) + '%"></i></div>' : '').join('') + '</div></div>' +
+    '<form class="card stack" data-form="expense"><h2>' + esc(tf('지출 추가', 'Add expense')) + '</h2><div class="grid2">' +
+    field(tf('금액', 'Amount'), '<input name="amount" type="number" min="0" step="0.01" required>') +
+    field(tf('통화', 'Currency'), '<select name="cur">' + currencyOptions(trip.costCur || trip.budgetCur) + '</select>') +
+    field(tf('분류', 'Category'), '<select name="category">' + cats.map((c) => '<option value="' + c + '">' + esc(catName[c]) + '</option>').join('') + '</select>') +
+    field(tf('수단', 'Method'), '<select name="method"><option value="card">' + esc(tf('카드', 'Card')) + '</option><option value="cash">' + esc(tf('현금', 'Cash')) + '</option></select>') +
+    field(tf('낸 사람', 'Paid by'), '<input name="payer" value="' + esc((db.profile && db.profile.name) || '') + '">') +
+    field(tf('메모', 'Note'), '<input name="memo">') + '</div><button class="btn primary" type="submit">' + esc(tf('저장', 'Save')) + '</button></form>' +
+    '<div class="card"><table>' + (rows || '<tr><td>' + esc(tf('아직 지출이 없습니다.', 'No expenses yet.')) + '</td></tr>') + '</table></div>' +
+    '<div class="card stack"><h2>' + esc(tf('정산', 'Split')) + '</h2><p class="small">' + esc(tf('기록된 지출을 ', 'Recorded spend split equally by ') + setl.party + tf('명이 균등 분할합니다. 이름을 적지 않은 자리는 동행으로 둡니다.', ' people. Empty seats stay as companions.')) + '</p><p class="small">' + esc(tf('합계 ', 'Total ') + money(setl.total, setl.cur) + ' · ' + tf('1인 ', 'Each ') + money(setl.share, setl.cur)) + '</p>' +
+    setl.rows.map((r) => '<p class="small">' + esc(r.name) + ' · ' + esc(tf('냄 ', 'paid ') + money(r.paid, setl.cur)) + ' · ' + esc(r.balance >= 0 ? tf('받을 ', 'receives ') + money(r.balance, setl.cur) : tf('보낼 ', 'owes ') + money(-r.balance, setl.cur)) + '</p>').join('') +
+    (setl.transfers.length ? setl.transfers.map((t) => '<p><b>' + esc(t.from) + ' → ' + esc(t.to) + ' ' + esc(money(t.amount, setl.cur)) + '</b></p>').join('') : '<p class="tiny">' + esc(tf('더 보낼 금액이 없습니다.', 'Nothing left to transfer.')) + '</p>') +
+    '<button class="btn small" data-act="share">' + esc(tf('요약 텍스트 저장', 'Save summary text')) + '</button></div>' +
+    '<div class="card stack"><h2>' + esc(tf('사진', 'Photos')) + '</h2><p class="tiny">' + esc(tf('사진은 이 브라우저에만 작게 저장됩니다. 공유 링크 서버는 없습니다.', 'Photos stay in this browser, reduced in size. There is no share-link server.')) + '</p><form class="stack" data-form="photo"><div class="grid2">' +
+    field(tf('날짜', 'Date'), '<select name="date">' + trip.days.map((d) => '<option value="' + d.date + '"' + (d.date === photoDay ? ' selected' : '') + '>' + esc(fmtDate(d.date)) + '</option>').join('') + '</select>') +
+    field(tf('장소 이름', 'Place'), '<input name="place" placeholder="' + esc(tf('선택', 'Optional')) + '">') + '</div><input type="file" name="file" accept="image/*"><button class="btn" type="submit">' + esc(tf('이 기기에 넣기', 'Keep on this device')) + '</button></form><div class="photos">' +
+    (trip.photos || []).map((p) => '<figure><img alt="' + esc(p.place || p.date) + '" src="' + esc(p.dataUrl) + '"><figcaption class="tiny">' + esc(fmtDate(p.date) + ' ' + (p.place || '')) + ' <button class="btn small ghost" data-act="del-photo" data-id="' + esc(p.id) + '">' + esc(tf('삭제', 'Delete')) + '</button></figcaption></figure>').join('') +
+    '</div></div></div>';
+}
+function safeHtml(trip) {
+  const city = cityById(trip.cityId);
+  const profile = db.profile || {};
+  const docs = (trip.bookings || []).filter((b) => b.status === 'done');
+  return '<div class="stack"><div class="row"><button class="btn small ghost" data-act="tab" data-tab="today">' + esc(tf('오늘로', 'Back to today')) + '</button><h1 class="page">' + esc(tf('안전', 'Safety')) + '</h1></div>' +
+    '<div class="banner">' + esc(tf('일정, 숙소 주소, 예약 번호, 긴급 연락처는 이 브라우저에 있어 인터넷이 없어도 이 화면에서 볼 수 있습니다.', 'The plan, stay address, confirmation numbers, and emergency contacts are stored in this browser and remain on this screen without a connection.')) + '</div>' +
+    '<div class="card stack"><h2>' + esc(tf('긴급', 'Emergency')) + '</h2>' + (city ? '<p class="small">' + esc(city.sos.ko) + '</p><p class="small">' + esc(city.sos.en) + '</p>' : '<p class="small">' + esc(tf('내장 목록에 없는 도시입니다. 유럽은 112, 미국은 911이 흔한 번호입니다. 출발 전에 목적지 번호를 확인하세요.', 'This city is not in the catalog. 112 is common in Europe and 911 in the US. Confirm local numbers before you go.')) + '</p>') +
+    '<form class="stack" data-form="emergency"><div class="grid2">' +
+    field(tf('비상 연락 이름', 'Emergency name'), '<input name="emergencyName" value="' + esc(profile.emergencyName || '') + '">') +
+    field(tf('비상 연락 전화', 'Emergency phone'), '<input name="emergencyPhone" value="' + esc(profile.emergencyPhone || '') + '">') +
+    '</div><button class="btn" type="submit">' + esc(tf('연락처 저장', 'Save contact')) + '</button></form>' +
+    (profile.emergencyName || profile.emergencyPhone ? '<p class="small"><b>' + esc(profile.emergencyName || '') + '</b> ' + esc(profile.emergencyPhone || '') + '</p>' : '') + '</div>' +
+    '<div class="card stack"><h2>' + esc(tf('숙소', 'Stay')) + '</h2><p class="small">' + esc(trip.stayAddress || (trip.hotel ? itemName(trip.hotel) : tf('예약 완료 때 주소를 적으면 여기에 남습니다.', 'The address appears here after you record a stay booking.'))) + '</p>' +
+    (trip.hotel ? '<a class="link" href="' + esc(mapsSearch(trip.hotel, trip.titleEn)) + '" target="_blank" rel="noopener">' + esc(tf('지도에서 숙소 검색', 'Search the stay on the map')) + '</a>' : '') + '</div>' +
+    '<div class="card stack"><h2>' + esc(tf('보관 중인 예약', 'Saved bookings')) + '</h2>' + (docs.length ? docs.map((b) => '<p class="small"><b>' + esc(en() ? b.titleEn : b.titleKo) + '</b><br>' + esc([b.confirmation, b.bookedDate, b.bookedTime, b.address, b.memo].filter(Boolean).join(' · ')) + '</p>').join('') : '<p class="tiny">' + esc(tf('완료로 기록된 예약이 없습니다.', 'No completed bookings yet.')) + '</p>') + '</div>' +
+    '<div class="card stack"><h2>' + esc(tf('이 파일의 범위', 'What this file does')) + '</h2><p class="small">' + esc(tf('일정 생성, 환율, 영업시간은 파일 안의 데이터입니다. 예약 버튼은 바깥 검색 페이지로만 연결됩니다. 결제·예약 확정은 자동으로 들어오지 않습니다. 짐 목록 자동 생성과 영수증 사진 인식은 들어 있지 않습니다.', 'Itineraries, rates, and hours come from data inside this file. Booking buttons only open an outside search page. Payments and confirmations are not imported. Packing lists and receipt scanning are not included.')) + '</p><div class="row"><button class="btn small" data-act="export">' + esc(tf('백업', 'Backup')) + '</button><button class="btn small ghost" data-act="logout">' + esc(tf('잠그기', 'Lock')) + '</button></div></div></div>';
+}
+function sheetHtml(trip) {
+  if (!ui.sheet || !trip) return '';
+  const s = ui.sheet;
+  let inner = '';
+  if (s.type === 'edit') {
+    const day = trip.days[s.day];
+    const it = day && day.items.find((x) => x.id === s.id);
+    if (!it) return '';
+    inner = '<h2>' + esc(tf('일정 편집', 'Edit stop')) + '</h2><form class="stack" data-form="edititem"><input type="hidden" name="day" value="' + s.day + '"><input type="hidden" name="id" value="' + esc(it.id) + '">' +
+      field(tf('이름 직접 입력', 'Custom name'), '<input name="custom" placeholder="' + esc(itemName(it)) + '">') +
+      '<div class="grid2">' + field(tf('시작', 'Start'), '<input type="time" name="start" value="' + esc(fmtHM(it.startMin)) + '">') +
+      field(tf('체류(분)', 'Minutes'), '<input type="number" name="minutes" min="15" max="720" value="' + esc(it.minutes) + '">') +
+      field(tf('1인 비용', 'Cost / person'), '<input type="number" name="cost" min="0" step="1" value="' + esc(it.cost || 0) + '">') +
+      field(tf('날짜 이동', 'Move to day'), '<select name="move">' + trip.days.map((d, i) => '<option value="' + i + '"' + (i === s.day ? ' selected' : '') + '>' + esc(fmtDate(d.date)) + '</option>').join('') + '</select>') + '</div>' +
+      '<button class="btn primary" type="submit">' + esc(tf('저장', 'Save')) + '</button><button class="btn coral" type="button" data-act="delete-item" data-day="' + s.day + '" data-id="' + esc(it.id) + '">' + esc(tf('삭제', 'Delete')) + '</button></form>' +
+      '<label class="field" style="margin-top:12px">' + esc(tf('목록에서 바꾸기', 'Replace from catalog')) + '<input data-live="placefilter" placeholder="' + esc(tf('장소 검색', 'Search places')) + '"></label><div id="place-list" class="stack" style="margin-top:8px">' + placeChoicesHtml(trip, '') + '</div>';
+  } else if (s.type === 'add') {
+    inner = '<h2>' + esc(tf('장소 추가', 'Add a stop')) + '</h2><form class="stack" data-form="additem"><input type="hidden" name="day" value="' + s.day + '">' +
+      field(tf('이름', 'Name'), '<input name="name" required>') +
+      '<div class="grid2">' + field(tf('종류', 'Type'), '<select name="cat"><option value="sight">' + esc(catLabel('sight')) + '</option><option value="food">' + esc(catLabel('food')) + '</option><option value="activity">' + esc(catLabel('activity')) + '</option><option value="shop">' + esc(catLabel('shop')) + '</option></select>') +
+      field(tf('체류(분)', 'Minutes'), '<input type="number" name="minutes" value="60" min="15">') +
+      field(tf('1인 비용', 'Cost / person'), '<input type="number" name="cost" value="0" min="0">') +
+      field(tf('시작', 'Start'), '<input type="time" name="start">') + '</div><button class="btn primary" type="submit">' + esc(tf('추가', 'Add')) + '</button></form>';
+  } else if (s.type === 'book') {
+    const b = trip.bookings.find((x) => x.id === s.id);
+    if (!b) return '';
+    inner = '<h2>' + esc(tf('예약 완료', 'Booking done')) + '</h2><p class="small">' + esc(en() ? b.titleEn : b.titleKo) + '</p><form class="stack" data-form="book"><input type="hidden" name="id" value="' + esc(b.id) + '"><div class="grid2">' +
+      field(tf('날짜', 'Date'), '<input type="date" name="bookedDate" value="' + esc(b.bookedDate || trip.start) + '">') +
+      field(tf('시각', 'Time'), '<input type="time" name="bookedTime" value="' + esc(b.bookedTime || '') + '">') +
+      field(tf('결제 금액', 'Amount paid'), '<input type="number" name="paid" min="0" step="0.01" value="' + esc(b.paid != null ? b.paid : (b.price || '')) + '">') +
+      field(tf('통화', 'Currency'), '<select name="paidCur">' + currencyOptions(b.paidCur || b.priceCur || trip.budgetCur) + '</select>') +
+      '</div>' + field(tf('주소', 'Address'), '<input name="address" value="' + esc(b.address || '') + '">') +
+      field(tf('확인 번호', 'Confirmation'), '<input name="confirmation" value="' + esc(b.confirmation || '') + '">') +
+      field(tf('메모', 'Note'), '<textarea name="memo">' + esc(b.memo || '') + '</textarea>') +
+      '<button class="btn primary" type="submit">' + esc(tf('일정과 경비에 반영', 'Save into the plan and costs')) + '</button></form>';
+  } else if (s.type === 'delay') {
+    inner = '<h2>' + esc(tf('체류가 길어진 만큼', 'Running long')) + '</h2><p class="small">' + esc(tf('이 일정 체류 시간을 늘립니다. 이후 일정은 다시 계산하고, 완료된 예약 시각은 밀지 않은 채 겹침만 알립니다.', 'Extends this stop. Later stops move. Completed booking times stay put and only show a conflict.')) + '</p><form class="stack" data-form="delay"><input type="hidden" name="day" value="' + s.day + '"><input type="hidden" name="id" value="' + esc(s.id) + '">' +
+      field(tf('추가 분', 'Extra minutes'), '<input type="number" name="minutes" min="10" max="300" value="30">') +
+      '<button class="btn primary" type="submit">' + esc(tf('이후 일정 다시 계산', 'Recalculate the rest')) + '</button></form>';
+  }
+  return '<div class="sheet-back" data-act="closeSheet"><div class="sheet" data-act="stop"><div class="handle"></div>' + inner + '</div></div>';
+}
+function placeChoicesHtml(trip, q) {
+  const city = cityById(trip.cityId);
+  if (!city) return '<p class="tiny">' + esc(tf('내장 목록이 없는 도시입니다. 이름만 저장됩니다.', 'No catalog for this city. Only the name is saved.')) + '</p>';
+  const n = norm(q);
+  let all = city.places.concat(city.foods);
+  if (n) all = all.filter((p) => norm(p.ko).includes(n) || norm(p.en).includes(n));
+  all = all.slice(0, 12);
+  const buttons = all.map((p) => '<button type="button" class="listbtn" data-act="replace" data-place="' + esc(p.id) + '"><b>' + esc(itemName(p)) + '</b><div class="tiny">' + esc(catLabel(p.cat) + (p.cost ? ' · ' + money(p.cost, trip.costCur) : '')) + '</div></button>').join('');
+  const custom = n ? '<button type="button" class="listbtn" data-act="replace-custom" data-name="' + esc(q.trim()) + '">' + esc(tf('“', '"') + q.trim() + tf('”(으)로 직접 넣기', '" as a custom stop')) + '</button>' : '';
+  return buttons + custom || '<p class="tiny">' + esc(tf('결과 없음', 'No matches')) + '</p>';
+}
+function readCreate(fd) {
+  return {
+    start: fd.get('start'), end: fd.get('end'),
+    originCountry: fd.get('originCountry'), originAirport: fd.get('originAirport'),
+    destination: String(fd.get('destination') || ''),
+    party: Math.max(1, Math.min(12, Number(fd.get('party')) || 1)),
+    age: fd.get('age') || '30',
+    budget: Number(fd.get('budget')) || 0,
+    budgetCur: fd.get('budgetCur') || 'KRW',
+    purposes: fd.getAll('purpose'),
+    transport: fd.get('transport') || 'transit'
+  };
+}
+function validateCreate(input) {
+  const dates = eachDate(input.start, input.end);
+  if (!dates.length || input.end < input.start) return tf('종료일이 시작일보다 빠릅니다.', 'The end date is before the start.');
+  if (dates.length > 21) return tf('한 번에 21일까지 만들 수 있습니다.', 'A plan can cover up to 21 days.');
+  if (!input.destination.trim()) return tf('도시를 입력하세요.', 'Enter a city.');
+  if (!/^[A-Za-z]{3,4}$/.test(input.originAirport.trim())) return tf('출발 공항은 ICN처럼 3~4글자 코드로 적으세요.', 'Use a 3–4 letter airport code such as ICN.');
+  if (!(input.budget > 0)) return tf('예산을 입력하세요.', 'Enter a budget.');
+  return '';
+}
+function summaryText(trip) {
+  const lines = [];
+  lines.push((en() ? trip.titleEn : trip.titleKo) + ' ' + trip.start + ' – ' + trip.end);
+  trip.days.forEach((day, i) => {
+    lines.push('');
+    lines.push((en() ? 'Day ' : '') + (i + 1) + (en() ? ' ' : '일차 ') + day.date);
+    day.items.forEach((it) => lines.push(fmtHM(it.startMin) + ' ' + itemName(it) + ' (' + it.minutes + 'm)'));
+  });
+  lines.push('');
+  lines.push(tf('숙소 주소: ', 'Stay: ') + (trip.stayAddress || '-'));
+  (trip.bookings || []).filter((b) => b.status === 'done').forEach((b) => {
+    lines.push((en() ? b.titleEn : b.titleKo) + ' ' + (b.confirmation || ''));
+  });
+  return lines.join('\n');
+}
+function download(filename, text, type) {
+  const a = document.createElement('a');
+  const blob = new Blob([text], { type: type || 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function toast(msg) {
+  ui.notice = msg;
+  render();
+  setTimeout(() => {
+    const n = document.getElementById('toast');
+    if (n) n.remove();
+    ui.notice = '';
+  }, 3400);
+}
+function openTrip(id) {
+  ui.tripId = id; ui.screen = 'trip'; ui.tab = 'plan'; ui.day = 0; ui.sheet = null; ui.sim = null;
+  render();
+}
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 720 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.6));
+      };
+      img.onerror = () => reject(new Error('image'));
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+const actions = {
+  stop() {},
+  home() { ui.screen = 'home'; ui.tripId = null; ui.sheet = null; ui.formError = ''; render(); },
+  lang() { ui.lang = en() ? 'ko' : 'en'; db.lang = ui.lang; save(); render(); },
+  new() { ui.screen = 'new'; ui.tripId = null; ui.formError = ''; render(); },
+  'fill-example'() { ui.draft = exampleDraft(); ui.screen = 'new'; render(); },
+  sample() {
+    const trip = buildTrip(readCreate(formDataFrom(exampleDraft())));
+    db.trips.unshift(trip); save(); openTrip(trip.id);
+    toast(tf('로스앤젤레스 예시 일정을 만들었습니다.', 'Built the Los Angeles sample.'));
+  },
+  open(el) { openTrip(el.dataset.id); },
+  tab(el) {
+    if (!currentTrip()) return;
+    ui.tab = el.dataset.tab; ui.sheet = null;
+    if (ui.tab !== 'map' && ui.day === 'all') ui.day = 0;
+    render();
+  },
+  day(el) {
+    ui.day = el.dataset.day === 'all' ? 'all' : Number(el.dataset.day);
+    render();
+  },
+  logout() { sessionSet(false); render(); },
+  export() { download('ongil-backup.json', JSON.stringify(db), 'application/json'); },
+  'reset-all'() {
+    if (!confirm(tf('이 브라우저의 여행 데이터를 지울까요?', 'Erase trips stored in this browser?'))) return;
+    db = { v: 1, lang: ui.lang, profile: null, trips: [] };
+    save(); sessionSet(false); render();
+  },
+  'delete-trip'(el) {
+    const t = db.trips.find((x) => x.id === el.dataset.id);
+    if (!t) return;
+    if (!confirm(tf(t.titleKo + ' 여행을 지울까요?', 'Delete the ' + t.titleEn + ' trip?'))) return;
+    db.trips = db.trips.filter((x) => x.id !== t.id);
+    if (ui.tripId === t.id) ui.tripId = null;
+    save(); render();
+  },
+  confirm() {
+    const trip = currentTrip(); if (!trip) return;
+    trip.confirmedAt = new Date().toISOString(); save();
+    toast(tf('일정을 확정했습니다. 예약 목록과 연결되어 있습니다. 이후에도 고칠 수 있습니다.', 'Plan confirmed and linked to bookings. You can still edit it.'));
+  },
+  fit() { const trip = currentTrip(); if (!trip) return; fitBudget(trip); syncBookings(trip); save(); toast(nlMessage('budget')); },
+  relax() { const trip = currentTrip(); if (!trip) return; const r = applyNl(trip, '여유롭게'); save(); toast(nlMessage(r.code)); },
+  print() { window.print(); },
+  edit(el) { ui.sheet = { type: 'edit', day: Number(el.dataset.day), id: el.dataset.id }; render(); },
+  add(el) { ui.sheet = { type: 'add', day: Number(el.dataset.day) }; render(); },
+  closeSheet() { ui.sheet = null; render(); },
+  up(el) { nudge(el, -1); },
+  down(el) { nudge(el, 1); },
+  'delete-item'(el) {
+    const trip = currentTrip(); if (!trip) return;
+    const day = trip.days[Number(el.dataset.day)];
+    const it = day && day.items.find((x) => x.id === el.dataset.id);
+    if (!it) return;
+    if (bookingDone(trip, it)) { toast(nlMessage('booked')); return; }
+    day.items = day.items.filter((x) => x.id !== it.id);
+    ui.sheet = null; recalc(trip); save(); render();
+  },
+  replace(el) {
+    const trip = currentTrip(); const sheet = ui.sheet;
+    if (!trip || !sheet) return;
+    const city = cityById(trip.cityId);
+    const p = city && city.places.concat(city.foods, city.hotels).find((x) => x.id === el.dataset.place);
+    const day = trip.days[sheet.day];
+    const it = day && day.items.find((x) => x.id === sheet.id);
+    if (!it || !p) return;
+    applyPlaceSafe(trip, it, p, p.ko);
+    recalc(trip); save(); ui.sheet = null;
+    toast(nlMessage('ok'));
+  },
+  'replace-custom'(el) {
+    const trip = currentTrip(); const sheet = ui.sheet;
+    if (!trip || !sheet) return;
+    const day = trip.days[sheet.day];
+    const it = day && day.items.find((x) => x.id === sheet.id);
+    if (!it) return;
+    applyPlaceSafe(trip, it, null, el.dataset.name);
+    recalc(trip); save(); ui.sheet = null;
+    toast(nlMessage('noplace'));
+  },
+  book(el) { ui.sheet = { type: 'book', id: el.dataset.id }; render(); },
+  delay(el) { ui.sheet = { type: 'delay', day: Number(el.dataset.day), id: el.dataset.id }; render(); },
+  arrive(el) {
+    const trip = currentTrip(); if (!trip) return;
+    const day = trip.days[Number(el.dataset.day)];
+    const it = day && day.items.find((x) => x.id === el.dataset.id);
+    if (!it) return;
+    const clock = clockOf(trip);
+    it.doneAt = new Date().toISOString();
+    it.actualMin = clock.min;
+    save(); toast(tf(itemName(it) + ' 도착을 기록했습니다.', 'Recorded arrival at ' + itemName(it)));
+  },
+  geo() {
+    if (!navigator.geolocation) { ui.geoError = tf('이 브라우저는 위치를 제공하지 않습니다.', 'This browser has no location API.'); render(); return; }
+    navigator.geolocation.getCurrentPosition((pos) => {
+      ui.geo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      ui.geoError = '';
+      render();
+    }, () => {
+      ui.geoError = tf('위치를 가져오지 못했습니다. 도착은 버튼으로 기록하면 됩니다.', 'Location was blocked. Use the arrival button instead.');
+      render();
+    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 });
+  },
+  'sim-off'() { ui.sim = null; render(); },
+  'del-exp'(el) {
+    const trip = currentTrip(); if (!trip) return;
+    trip.expenses = trip.expenses.filter((e) => e.id !== el.dataset.id);
+    save(); render();
+  },
+  'del-photo'(el) {
+    const trip = currentTrip(); if (!trip) return;
+    trip.photos = (trip.photos || []).filter((p) => p.id !== el.dataset.id);
+    save(); render();
+  },
+  share() {
+    const trip = currentTrip(); if (!trip) return;
+    download((trip.titleEn || 'trip') + '.txt', summaryText(trip), 'text/plain');
+    toast(tf('요약 텍스트 파일을 저장했습니다.', 'Saved a summary text file.'));
+  }
+};
+function nudge(el, dir) {
+  const trip = currentTrip(); if (!trip) return;
+  const di = Number(el.dataset.day);
+  const items = trip.days[di].items;
+  const i = items.findIndex((x) => x.id === el.dataset.id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= items.length) return;
+  const [sp] = items.splice(i, 1);
+  items.splice(j, 0, sp);
+  items.forEach((it) => { if (!bookingDone(trip, it)) it.pinned = false; });
+  recalc(trip); save(); render();
+}
+function formDataFrom(d) {
+  const fd = new FormData();
+  Object.keys(d).forEach((k) => {
+    if (k === 'purposes') d.purposes.forEach((p) => fd.append('purpose', p));
+    else fd.append(k, d[k]);
+  });
+  fd.getAll = fd.getAll || function (name) {
+    const vals = [];
+    for (const pair of fd.entries()) if (pair[0] === name) vals.push(pair[1]);
+    return vals;
+  };
+  return fd;
+}
+
+function onSubmit(e) {
+  const form = e.target;
+  if (!(form instanceof HTMLFormElement) || !form.dataset.form) return;
+  e.preventDefault();
+  const fd = new FormData(form);
+  const kind = form.dataset.form;
+  if (kind === 'signup') {
+    const pin = String(fd.get('pin') || '');
+    if (!/^\d{4}$/.test(pin)) return;
+    db.profile = { name: String(fd.get('name') || '').trim(), pin, currency: fd.get('currency'), country: fd.get('country'), emergencyName: '', emergencyPhone: '' };
+    db.lang = ui.lang; save(); sessionSet(true); render(); return;
+  }
+  if (kind === 'login') {
+    if (String(fd.get('pin') || '') !== String(db.profile.pin)) { ui.loginError = tf('핀이 다릅니다.', 'PIN does not match.'); render(); return; }
+    ui.loginError = ''; sessionSet(true); render(); return;
+  }
+  if (kind === 'create') {
+    const input = readCreate(fd);
+    ui.draft = input;
+    const err = validateCreate(input);
+    if (err) { ui.formError = err; render(); return; }
+    if (!input.purposes.length) input.purposes = ['sight'];
+    const trip = buildTrip(input);
+    db.trips.unshift(trip); save(); ui.formError = ''; ui.draft = null;
+    openTrip(trip.id);
+    if (!trip.cityId) toast(tf('목록에 없는 도시라 빈 일정과 예약 항목만 만들었습니다.', 'Unknown city: created empty days plus booking items.'));
+    return;
+  }
+  const trip = currentTrip();
+  if (!trip) return;
+  if (kind === 'nl') {
+    const result = applyNl(trip, fd.get('q'));
+    save(); toast(nlMessage(result.code)); return;
+  }
+  if (kind === 'edititem') {
+    const dayIndex = Number(fd.get('day'));
+    const day = trip.days[dayIndex];
+    const it = day.items.find((x) => x.id === fd.get('id'));
+    if (!it) return;
+    const custom = String(fd.get('custom') || '').trim();
+    if (custom) applyPlaceSafe(trip, it, resolvePlace(cityById(trip.cityId), custom), custom);
+    const start = parseHM(fd.get('start'));
+    if (start != null) { it.startMin = start; it.pinned = true; }
+    it.minutes = Math.max(15, Number(fd.get('minutes')) || it.minutes);
+    it.cost = Math.max(0, Number(fd.get('cost')) || 0);
+    const move = Number(fd.get('move'));
+    if (move !== dayIndex && trip.days[move]) {
+      day.items = day.items.filter((x) => x.id !== it.id);
+      trip.days[move].items.push(it);
+      ui.day = move;
+    }
+    ui.sheet = null; recalc(trip); save(); render(); return;
+  }
+  if (kind === 'additem') {
+    const day = trip.days[Number(fd.get('day'))];
+    const name = String(fd.get('name') || '').trim();
+    if (!day || !name) return;
+    const city = cityById(trip.cityId);
+    const known = resolvePlace(city, name);
+    const extra = { cat: fd.get('cat') || 'sight', minutes: Number(fd.get('minutes')) || 60, cost: Number(fd.get('cost')) || 0 };
+    const start = parseHM(fd.get('start'));
+    const item = known ? toItem(known) : toItem({ ko: name, en: name, cat: extra.cat, minutes: extra.minutes, cost: 0, book: 'none' });
+    if (known) Object.assign(item, { minutes: extra.minutes });
+    else item.warn = 'unverified';
+    if (!known) item.cost = extra.cost;
+    if (start != null) { item.startMin = start; item.pinned = true; }
+    else if (day.items.length) item.startMin = day.items[day.items.length - 1].startMin + day.items[day.items.length - 1].minutes + 30;
+    day.items.push(item);
+    ui.sheet = null; recalc(trip); save(); render(); return;
+  }
+  if (kind === 'book') {
+    const b = trip.bookings.find((x) => x.id === fd.get('id'));
+    if (!b) return;
+    b.status = 'done';
+    b.bookedDate = fd.get('bookedDate') || '';
+    b.bookedTime = fd.get('bookedTime') || '';
+    b.address = String(fd.get('address') || '');
+    b.confirmation = String(fd.get('confirmation') || '');
+    b.memo = String(fd.get('memo') || '');
+    b.paid = fd.get('paid') === '' ? null : Number(fd.get('paid'));
+    b.paidCur = fd.get('paidCur') || trip.budgetCur;
+    ensureBookingExpense(trip, b);
+    applyBookingToItem(trip, b);
+    ui.sheet = null; syncBookings(trip); save();
+    toast(tf('예약 정보를 일정과 경비에 반영했습니다.', 'Saved the booking into the plan and costs.'));
+    return;
+  }
+  if (kind === 'expense') {
+    trip.expenses.push({
+      id: uid(), amount: Number(fd.get('amount')) || 0, cur: fd.get('cur'),
+      category: fd.get('category'), method: fd.get('method'),
+      payer: String(fd.get('payer') || '').trim() || (db.profile && db.profile.name) || '나',
+      memo: String(fd.get('memo') || ''), at: new Date().toISOString(), bookingId: null
+    });
+    save(); render(); return;
+  }
+  if (kind === 'delay') {
+    const day = trip.days[Number(fd.get('day'))];
+    const it = day && day.items.find((x) => x.id === fd.get('id'));
+    if (!it) return;
+    it.minutes += Math.max(0, Number(fd.get('minutes')) || 0);
+    day.items.forEach((item) => { if (bookingDone(trip, item)) item.pinned = true; });
+    ui.sheet = null; recalc(trip); save();
+    toast(tf('이후 일정을 다시 계산했습니다. 완료된 예약 시각은 그대로입니다.', 'Later stops were recalculated. Completed booking times stayed fixed.'));
+    return;
+  }
+  if (kind === 'emergency') {
+    db.profile.emergencyName = String(fd.get('emergencyName') || '');
+    db.profile.emergencyPhone = String(fd.get('emergencyPhone') || '');
+    save(); toast(tf('비상 연락처를 이 기기에 저장했습니다.', 'Emergency contact saved on this device.'));
+    return;
+  }
+  if (kind === 'photo') {
+    const file = form.querySelector('input[type=file]').files[0];
+    if (!file) return;
+    if ((trip.photos || []).length >= 12) { toast(tf('사진은 12장까지입니다.', 'Up to 12 photos.')); return; }
+    compressImage(file).then((dataUrl) => {
+      trip.photos = trip.photos || [];
+      trip.photos.push({ id: uid(), date: fd.get('date'), place: String(fd.get('place') || ''), dataUrl });
+      save(); render();
+    }).catch(() => toast(tf('사진을 읽지 못했습니다.', 'Could not read that image.')));
+  }
+}
+function onClick(e) {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'stop') return;
+  if (!actions[act]) return;
+  e.preventDefault();
+  actions[act](el, e);
+}
+function onChange(e) {
+  const t = e.target;
+  if (t && t.dataset && t.dataset.bind === 'transport') {
+    const trip = currentTrip(); if (!trip) return;
+    trip.transport = t.value; recalc(trip); save(); render(); return;
+  }
+  if (t && t.dataset && t.dataset.sim) {
+    const trip = currentTrip(); if (!trip) return;
+    ui.sim = ui.sim || { on: true, date: trip.start, min: 15 * 60 };
+    ui.sim.on = true;
+    if (t.dataset.sim === 'date') ui.sim.date = t.value;
+    if (t.dataset.sim === 'time') ui.sim.min = parseHM(t.value) || 0;
+    render(); return;
+  }
+  if (t && t.name === 'originCountry') {
+    const air = document.querySelector('[name=originAirport]');
+    if (air && !air.dataset.touched) air.value = DEFAULT_AIRPORT[t.value] || air.value;
+  }
+  if (t && t.name === 'originAirport') t.dataset.touched = '1';
+  if (t && t.dataset && t.dataset.import) {
+    const file = t.files && t.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || !Array.isArray(data.trips)) throw new Error('bad');
+        db.trips = data.trips;
+        if (data.profile) db.profile = data.profile;
+        if (data.lang) { db.lang = data.lang; ui.lang = data.lang; }
+        save(); sessionSet(true); ui.screen = 'home'; ui.tripId = null; render();
+      } catch (err) {
+        toast(tf('JSON 형식이 아닙니다.', 'That file is not an Ongil backup.'));
+      }
+    };
+    reader.readAsText(file);
+  }
+}
+function onInput(e) {
+  if (e.target && e.target.dataset && e.target.dataset.live === 'placefilter') {
+    const box = document.getElementById('place-list');
+    const trip = currentTrip();
+    if (box && trip) box.innerHTML = placeChoicesHtml(trip, e.target.value);
+  }
+}
+function onKey(e) {
+  if (e.key === 'Escape' && ui.sheet) { ui.sheet = null; render(); }
+}
+function boot() {
+  const root = document.getElementById('app');
+  if (!root || typeof document.addEventListener !== 'function') return;
+  document.addEventListener('click', onClick);
+  document.addEventListener('submit', onSubmit);
+  document.addEventListener('change', onChange);
+  document.addEventListener('input', onInput);
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('online', () => render());
+  window.addEventListener('offline', () => render());
+  setInterval(() => {
+    const wall = document.getElementById('wall');
+    if (!wall) return;
+    wall.textContent = new Date().toLocaleTimeString(en() ? 'en-US' : 'ko-KR', { hour: 'numeric', minute: '2-digit' });
+  }, 15000);
+  try { render(); } catch (err) {
+    root.textContent = (en() ? 'Could not draw the screen: ' : '화면을 그리지 못했습니다: ') + err.message;
+  }
+}
+const api = { buildTrip, matchCity, applyNl, travelBetween, breakdown, settlement, CITIES, HUBS, recalc, syncBookings };
+if (typeof window !== 'undefined') window.Ongil = api;
+boot();
+</script>
+</body>
+</html>
