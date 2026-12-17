@@ -1,3 +1,10 @@
 {
-  "memos": []
+  "memos": [
+    {
+      "id": "1",
+      "project": "ai",
+      "text": "앙랑라",
+      "done": false
+    }
+  ]
 }
