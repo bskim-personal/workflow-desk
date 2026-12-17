@@ -183,12 +183,17 @@ function loadSave() {
 function loadList() {
   if (!saveUrl) return;
   fetch(saveUrl, { cache: "no-store" })
-    .then(function (response) { return response.json(); })
-    .then(applyBoard)
+    .then(function (response) {
+      return response.json().then(function (board) {
+        if (!response.ok) throw new Error("list");
+        applyBoard(board);
+      });
+    })
     .catch(function () { note.textContent = "목록을 읽지 못했습니다."; });
 }
 
 function send(payload) {
+  if (!saveUrl) return Promise.reject(new Error("url"));
   return fetch(saveUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
