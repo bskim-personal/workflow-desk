@@ -11,28 +11,31 @@
     h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.5rem; }
     p.lead { margin: 0 0 1rem; }
     label.field { display: block; margin: 1rem 0 0.35rem; font-weight: 700; }
-    input[type=text], textarea, button { width: 100%; box-sizing: border-box; font: inherit; }
+    input[type=text], textarea, form button { width: 100%; box-sizing: border-box; font: inherit; }
     input[type=text], textarea { padding: 0.75rem; border: 1px solid #c8bba8; border-radius: 0.6rem; background: #fff; color: inherit; }
     textarea { min-height: 8rem; resize: vertical; }
-    button { margin-top: 0.8rem; padding: 0.85rem; border: 0; border-radius: 0.6rem; background: #145c40; color: #fff; }
+    form button { margin-top: 0.8rem; padding: 0.85rem; border: 0; border-radius: 0.6rem; background: #145c40; color: #fff; }
     input:focus, textarea:focus, button:focus, .item:focus-within { outline: 2px solid #145c40; outline-offset: 2px; }
     #note { min-height: 1.5rem; }
     #status, #done-status { margin: 1.5rem 0 0.5rem; font-weight: 700; }
     ul { list-style: none; margin: 0; padding: 0; }
     .item { display: flex; gap: 0.75rem; align-items: flex-start; background: #fff; border-radius: 0.75rem; padding: 0.9rem; margin-top: 0.6rem; }
-    .item input { width: 1.25rem; height: 1.25rem; margin-top: 0.2rem; flex: none; }
+    .item input { width: 1.5rem; height: 1.5rem; margin-top: 0.2rem; flex: none; }
     .item .project { display: block; font-size: 0.85rem; font-weight: 700; }
+    .item .when { display: block; color: #3f3a34; font-size: 0.85rem; }
+    .item .text { white-space: pre-wrap; overflow-wrap: anywhere; }
     .item.done .text { text-decoration: line-through; color: #3f3a34; }
+    .remove { width: auto; margin-top: 0.35rem; padding: 0.15rem 0; border: 0; background: transparent; color: #3f3a34; font: inherit; text-decoration: underline; }
     .empty { color: #3f3a34; }
   </style>
 </head>
 <body>
 <main>
   <h1>의견</h1>
-  <p class="lead">프로젝트 이름과 의견을 적고 저장하세요. 저장하면 목록에 바로 올라갑니다. 확인이 끝나면 체크하세요. 취소선이 그어지고 완료 목록으로 내려갑니다.</p>
+  <p class="lead">프로젝트 이름과 의견을 적고 저장하세요. 저장되면 목록에 남습니다. 확인한 의견은 체크하면 완료로 내려가 그대로 있습니다. 체크를 풀면 다시 위로 올라와 그대로 있습니다.</p>
   <form id="desk">
     <label class="field" for="name">프로젝트 이름</label>
-    <input id="name" name="name" type="text" required placeholder="예: ai-travel-planner" autocomplete="off">
+    <input id="name" name="name" type="text" required placeholder="예: 여행" autocomplete="off">
     <label class="field" for="body">의견</label>
     <textarea id="body" name="body" required placeholder="자유롭게 적어 주세요"></textarea>
     <button type="submit">저장</button>
@@ -48,35 +51,36 @@ var note = document.querySelector("#note");
 var list = document.querySelector("#memos");
 var doneList = document.querySelector("#done");
 var saveUrl = "";
-var local = {};
 var source = [];
-
-function slugify(name) {
-  return name.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
-}
-
+var rev = 0;
 var pending = {};
 
 function copyMemo(item) {
-  return { id: item.id, project: item.project, text: item.text, done: !!item.done };
+  return { id: String(item.id), project: item.project, text: item.text, done: !!item.done, at: item.at || 0 };
 }
 
-function remember(memos) {
-  (memos || []).forEach(function (item) { local[String(item.id)] = copyMemo(item); });
+function stamp(at) {
+  if (!at) return "";
+  var date = new Date(at * 1000);
+  function two(value) { return value < 10 ? "0" + value : String(value); }
+  return date.getFullYear() + "-" + two(date.getMonth() + 1) + "-" + two(date.getDate()) + " " + two(date.getHours()) + ":" + two(date.getMinutes());
 }
 
-function render(data) {
+function applyBoard(board) {
+  if (!board || typeof board.rev !== "number" || board.rev < rev) return;
+  rev = board.rev;
+  source = (board.memos || []).map(copyMemo);
   if (note.textContent === "목록을 읽지 못했습니다.") note.textContent = "";
-  if (data) source = (data.memos || []).map(copyMemo);
-  var memos = source.map(copyMemo);
-  var seen = {};
-  memos.forEach(function (item) { seen[String(item.id)] = item; });
-  Object.keys(local).forEach(function (id) {
-    if (!seen[id]) memos.push(copyMemo(local[id]));
-    else seen[id].done = !!local[id].done;
-  });
-  draw(list, memos.filter(function (item) { return !item.done; }), "아직 의견이 없습니다.");
-  draw(doneList, memos.filter(function (item) { return item.done; }), "완료된 의견이 없습니다.");
+  render();
+}
+
+function render() {
+  var open = source.filter(function (item) { return !item.done; });
+  var done = source.filter(function (item) { return item.done; });
+  document.querySelector("#status").textContent = "의견 목록 " + open.length;
+  document.querySelector("#done-status").textContent = "완료 " + done.length;
+  draw(list, open, "아직 의견이 없습니다.");
+  draw(doneList, done, "완료된 의견이 없습니다.");
 }
 
 function draw(target, items, emptyText) {
@@ -99,59 +103,72 @@ function draw(target, items, emptyText) {
     var project = document.createElement("span");
     project.className = "project";
     project.textContent = item.project;
+    var when = document.createElement("span");
+    when.className = "when";
+    when.textContent = stamp(item.at);
     var text = document.createElement("span");
     text.className = "text";
     text.textContent = item.text;
+    var remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.textContent = "지우기";
     body.appendChild(project);
+    if (when.textContent) body.appendChild(when);
     body.appendChild(text);
+    body.appendChild(remove);
     row.appendChild(box);
     row.appendChild(body);
     box.addEventListener("change", function () {
-      var id = String(item.id);
       var want = box.checked;
-      if (pending[id]) {
-        box.checked = !!(local[id] && local[id].done);
+      if (pending[item.id]) {
+        box.checked = !!item.done;
         return;
       }
-      var previous = !!(local[id] ? local[id].done : !want);
-      pending[id] = true;
-      local[id] = { id: item.id, project: item.project, text: item.text, done: want };
-      if (!saveUrl) {
-        local[id].done = previous;
-        pending[id] = false;
-        box.checked = previous;
-        note.textContent = "지금은 표시를 저장할 수 없습니다. 잠시 뒤 다시 눌러 주세요.";
-        return;
-      }
-      setTimeout(function () { render(); }, 0);
-      send({ id: id, done: want }).then(function (payload) {
-        remember(payload.memos);
-        render({ memos: payload.memos });
-        note.textContent = "";
+      pending[item.id] = true;
+      send({ id: item.id, done: want }).then(function (board) {
+        applyBoard(board);
+        note.textContent = board.ok ? "" : "표시하지 못했습니다.";
       }).catch(function () {
-        local[id] = { id: item.id, project: item.project, text: item.text, done: previous };
-        render();
         note.textContent = "표시하지 못했습니다.";
+        loadList();
       }).then(function () {
-        pending[id] = false;
+        pending[item.id] = false;
+      });
+    });
+    remove.addEventListener("click", function () {
+      if (pending[item.id]) return;
+      pending[item.id] = true;
+      send({ id: item.id, remove: true }).then(function (board) {
+        applyBoard(board);
+        note.textContent = board.ok ? "" : "지우지 못했습니다.";
+      }).catch(function () {
+        note.textContent = "지우지 못했습니다.";
+        loadList();
+      }).then(function () {
+        pending[item.id] = false;
       });
     });
     target.appendChild(row);
   });
 }
 
-function loadMemos() {
-  fetch("memos.json?t=" + Date.now(), { cache: "no-store" })
-    .then(function (response) { return response.json(); })
-    .then(render)
-    .catch(function () { note.textContent = "목록을 읽지 못했습니다."; });
-}
-
 function loadSave() {
   fetch("save.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (response) { return response.ok ? response.json() : {}; })
-    .then(function (data) { saveUrl = (data && data.url) || ""; })
+    .then(function (data) {
+      saveUrl = (data && data.url) || "";
+      loadList();
+    })
     .catch(function () { saveUrl = ""; });
+}
+
+function loadList() {
+  if (!saveUrl) return;
+  fetch(saveUrl, { cache: "no-store" })
+    .then(function (response) { return response.json(); })
+    .then(applyBoard)
+    .catch(function () { note.textContent = "목록을 읽지 못했습니다."; });
 }
 
 function send(payload) {
@@ -160,23 +177,26 @@ function send(payload) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   }).then(function (response) {
-    if (!response.ok) throw new Error("save");
-    return response.json();
+    return response.json().then(function (board) {
+      board.ok = response.ok && board.ok !== false;
+      return board;
+    });
   });
 }
 
-loadMemos();
 loadSave();
-setInterval(loadMemos, 10000);
 setInterval(loadSave, 10000);
+setInterval(loadList, 5000);
 
 document.querySelector("#desk").addEventListener("submit", function (event) {
   event.preventDefault();
-  var slug = slugify(document.querySelector("#name").value);
-  var text = document.querySelector("#body").value.trim();
+  var name = document.querySelector("#name");
+  var body = document.querySelector("#body");
+  var project = name.value.trim();
+  var text = body.value.trim();
   var button = event.target.querySelector("button");
-  if (!slug) {
-    note.textContent = "프로젝트 이름은 영문, 숫자, 하이픈으로 적어 주세요.";
+  if (!project || project.length > 80) {
+    note.textContent = "프로젝트 이름을 80자 안으로 적어 주세요.";
     return;
   }
   if (!text) {
@@ -188,11 +208,12 @@ document.querySelector("#desk").addEventListener("submit", function (event) {
     return;
   }
   button.disabled = true;
-  send({ project: slug, text: text }).then(function (data) {
-    remember(data.memos);
-    render({ memos: data.memos });
-    document.querySelector("#body").value = "";
+  send({ project: project, text: text }).then(function (board) {
+    if (!board.ok) throw new Error("save");
+    applyBoard(board);
+    body.value = "";
     note.textContent = "저장했습니다.";
+    body.focus();
   }).catch(function () {
     note.textContent = "저장하지 못했습니다.";
   }).then(function () {
